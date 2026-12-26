@@ -3,15 +3,15 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, type IUniform } fro
 import { randomStream } from "./sanctuary";
 
 const starVertex = `
-  uniform float time, night, portrait, pixelRatio, aspect, sunScale;
-  uniform vec2 sun;
+  uniform float time, night, portrait, pixelRatio, aspect, diskScale;
+  uniform vec2 moon;
   varying float brightness;
   void main() {
     float seed = position.z;
     float pulse = sin(seed * 4567. + time * (1.3 + 3. * seed));
     brightness = smoothstep(.08, .84, night) * (.69 + .3 * pulse)
       * smoothstep(.12,.28,position.y - .24 * portrait);
-    brightness *= smoothstep(.15,.23,length(position.xy*vec2(aspect,1.)*.5 - sun)*sunScale);
+    brightness *= smoothstep(.15,.23,length(position.xy*vec2(aspect,1.)*.5 - moon)*diskScale);
     gl_Position = vec4(position.xy, .9999, 1.);
     gl_PointSize = pixelRatio * (1.45 + pow(seed, 18.) * (9. + 2. * pulse));
   }

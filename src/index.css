@@ -3,6 +3,7 @@
   --ink-soft: #5c3a2e;
   --oxblood: #8b3a2a;
   --ember: #c45c3a;
+  --ember-text: #e07f58;
   --limestone: #d9c4a0;
   --limestone-deep: #a89070;
   --night: #070b16;
@@ -131,6 +132,7 @@ button {
 .site {
   position: relative;
   z-index: 1;
+  overflow-x: clip;
 }
 
 .noise {
@@ -153,8 +155,23 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 1.5rem;
-  text-shadow: 0 1px 5px #070b16;
-  background: linear-gradient(#070b16e0, #070b16aa 50%, transparent);
+  text-shadow: 0 1px 4px #070b16, 0 0 10px #070b1699;
+}
+
+/* Only darkens once sections, which hold pale images, scroll under the nav. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.2rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#070b16f0, #070b16d9 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.canvas-root[data-reading] ~ .topbar::before {
+  opacity: 1;
 }
 
 .brand-mark {
@@ -282,7 +299,7 @@ button {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-on-sky);
-  text-shadow: 0 1px 3px #070b16, 0 0 6px #070b16;
+  text-shadow: 0 1px 3px #070b16;
 }
 
 .scroll-cue-bar {
@@ -325,7 +342,19 @@ button {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-on-sky);
-  text-shadow: 0 1px 3px #070b16, 0 0 6px #070b16;
+  text-shadow: 0 1px 3px #070b16;
+}
+
+/* The two small labels that sit straight on the picture share the numeral's backing. */
+.progress-label,
+.scroll-cue > span {
+  padding: 0.3rem 0.12rem;
+  border-radius: 0.3rem;
+  background: #070b168c;
+}
+
+.scroll-cue > span {
+  padding: 0.12rem 0.2rem 0.12rem 0.4rem;
 }
 
 .maya-numeral {
@@ -516,7 +545,7 @@ a.edu-item--link:hover {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .project-card-link {
@@ -654,7 +683,7 @@ a.edu-item--link:hover {
   font-size: clamp(2rem, 4vw, 2.75rem);
   letter-spacing: -0.04em;
   line-height: 1;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .project-featured-metric-label {
@@ -703,7 +732,7 @@ a.edu-item--link:hover {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
   margin-bottom: 0.45rem;
 }
 
@@ -770,7 +799,7 @@ a.edu-item--link:hover {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
   margin-bottom: 0.15rem;
 }
 
@@ -904,27 +933,42 @@ a.edu-item--link:hover {
 @media (orientation: portrait), (max-width: 720px) {
   .canvas-root::after {
     background-image: linear-gradient(#060f2255, transparent 7%);
-    background-color: rgba(5, 10, 22, calc(max(var(--crossing, 0) * 0.76, var(--reading, 0) * 0.68)));
+  }
+
+  /* On tall screens the copy climbs over the temple, so its shade travels with it. */
+  .canvas-root::before {
+    display: none;
+  }
+
+  .hero-copy {
+    position: relative;
+  }
+
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -7rem -100vw -9rem;
+    pointer-events: none;
+    background: linear-gradient(
+      transparent,
+      #06101e59 3.2rem,
+      #06101ec9 7rem,
+      #06101ed1 calc(100% - 10rem),
+      #06101e8c calc(100% - 5rem),
+      transparent
+    );
   }
 }
 
 @media (max-width: 720px) {
   .topbar {
-    background: radial-gradient(ellipse 25% 100% at top left, #070b16be, transparent);
+    transition: opacity 0.25s var(--ease-out), visibility 0.25s;
   }
 
   .canvas-root[data-crossing] ~ .topbar:not(:focus-within) {
+    opacity: 0;
     visibility: hidden;
-  }
-
-  .canvas-root::before {
-    background: linear-gradient(transparent 27%, #071121bb 56%, #060f1af5);
-  }
-
-  @media (max-height: 725px) {
-    .canvas-root::before {
-      background: linear-gradient(transparent 19%, #071121b8 41%, #060f1af5);
-    }
   }
 
   .topbar-links {

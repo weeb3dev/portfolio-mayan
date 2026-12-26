@@ -17,6 +17,11 @@ const vertex = `
     if (kind == 1.) {
       size = 2.1;
       brightness = lit(8.);
+    } else if (kind > 2.) {
+      float t = fract(time*(.21 + .1*p.x) + p.y);
+      p = vec3(.5*sin(p.y*40. + t*5.)*t, 8.2 + 3.4*t, 1.9 + .3*t);
+      brightness = lit(8.) * smoothstep(0.,.1,t) * pow(1. - t,1.5);
+      size = .2;
     } else if (kind > 1.) {
       float t = time + phase;
       p += vec3(sin(t*.32), cos(t*.7), sin(t*.15))*.59;
@@ -61,12 +66,17 @@ export function Firelight({ low, uniforms }: { low: boolean; uniforms: Record<st
       positions.push(random() * 34 - 17, random() * 6, 8 + random() * 8);
       kinds.push(2);
     }
+    // Embers climb out of the brazier once it has caught.
+    for (let i = 0; i < (low ? 12 : 26); i++) {
+      positions.push(random(), random(), 0);
+      kinds.push(3);
+    }
     return new BufferGeometry()
       .setAttribute("position", new Float32BufferAttribute(positions, 3))
       .setAttribute("kind", new Float32BufferAttribute(kinds, 1));
   }, [low]);
   return (
-    <points geometry={sparks}>
+    <points geometry={sparks} frustumCulled={false}>
       <shaderMaterial
         args={[{ uniforms }]}
         vertexShader={vertex}

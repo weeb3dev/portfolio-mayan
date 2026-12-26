@@ -16,12 +16,17 @@ export function randomStream(seed: number) {
   };
 }
 
-// All surfaces share one indexed buffer. The fourth tint channel marks firelit inlays.
+// All surfaces share one indexed buffer. The fourth tint channel marks firelit inlays;
+// adding 2 marks the masks, which keep their painted light and never take a cast shadow.
 export function sanctuary(low: boolean) {
   const random = randomStream(7);
   const positions: number[] = [];
   const tints: number[] = [];
   const indices: number[] = [];
+  // Only the large masses go into the shadow map.
+  const casters: number[] = [];
+  let casts = true;
+  let relief = 0;
 
   function quad(a: Point, b: Point, c: Point, d: Point, color: number, ao = 1, glow = 0) {
     const start = positions.length / 3;
@@ -29,9 +34,11 @@ export function sanctuary(low: boolean) {
     const variation = (0.9 + random() * 0.15) / 255;
     for (let i = 0; i < 4; i++) {
       const k = variation * (i < 2 ? ao : 1);
-      tints.push((color >> 16) * k, ((color >> 8) & 255) * k, (color & 255) * k, glow);
+      tints.push((color >> 16) * k, ((color >> 8) & 255) * k, (color & 255) * k, glow + relief);
     }
-    indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    const faces = [start, start + 1, start + 2, start, start + 2, start + 3];
+    indices.push(...faces);
+    if (casts && !relief) casters.push(...faces);
   }
 
   // Origin is the centre of the footprint. Inset gives the batter of the walls.
@@ -91,6 +98,7 @@ export function sanctuary(low: boolean) {
     block(0, y + 0.51, 0, w - 0.22, 0.12, d - 0.22, shadow);
     block(0, y + 0.62, 0, w - 0.12, 0.15, d - 0.12, plaster, -0.06);
     block(0, y + 0.77, 0, w, 0.03, d, red);
+    casts = false;
     for (const s of [-1, 1]) {
       for (let k = 0; k < Math.floor(w / 2) - 1; k++) {
         const x = s * (w / 2 - k - 0.54);
@@ -109,7 +117,11 @@ export function sanctuary(low: boolean) {
           0.07,
         );
       }
+      // The terrace plants moved to Fronds. Skipping the numbers they used keeps every
+      // tint after this point, masks included, the same.
+      for (let j = 0; j < (low ? 184 : 440); j++) random();
     }
+    casts = true;
   }
 
   // Central stair is continuous, with its own steeper profile above the terraces.
@@ -147,6 +159,7 @@ export function sanctuary(low: boolean) {
   }
 
   function mask(x: number, y: number, z: number, scale: number) {
+    relief = 2;
     function tile(u: number, v: number, depth: number, w: number, h: number, c: number, light = 0) {
       block(
         x + u * scale,
@@ -179,6 +192,7 @@ export function sanctuary(low: boolean) {
     tile(0, 0.44, 0.34, 0.18, 0.46, gold);
     tile(0, 0.42, 0.42, 0.34, 0.13, gold);
     tile(0, 1, 0.18, 0.34, 0.26, red);
+    relief = 0;
   }
   for (const s of [-1, 1]) {
     mask(s * 1.63, 7.82, 2.06, 0.58);
@@ -200,6 +214,7 @@ export function sanctuary(low: boolean) {
   }
   mask(0, 10.26, 1, 1.24);
   block(0, 11.76, 0.54, 1.45, 0.19, 1.03, plaster);
+  relief = 2;
   for (let i = -7; i <= 7; i++) {
     const angle = i * 0.179;
     const ray = (u: number, r: number, z: number): Point => [
@@ -228,12 +243,39 @@ export function sanctuary(low: boolean) {
   disk(0, 11.89, 1.31, 0.26, red);
   disk(0, 11.89, 1.34, 0.14, gold, 0.75);
 
-  // Dark ground below the canopy.
-  block(0, -21, 7, 17, 20.99, 27, 0x16312d);
+  relief = 0;
+  casts = false;
+
+  // Dark ground below the canopy, crossed by a worn white road up to the stair.
+  block(0, -21, 7, 17, 20.99, 27, 0x2a5643);
+  quad([-24, -0.02, 42], [24, -0.02, 42], [24, -0.02, 10], [-24, -0.02, 10], 0x2a5643);
+  let row = 7.9;
+  while (row < 26) {
+    const deep = 0.5 + random() * 0.62;
+    let x = -1.62 + random() * 0.3;
+    while (x < 1.2) {
+      const w = Math.min(0.42 + random() * 0.95, 1.75 - x);
+      const y = 0.02 + random() * 0.035;
+      const chip = () => random() * 0.09;
+      const front = row + deep;
+      quad(
+        [x + chip(), y, front - chip()],
+        [x + w - chip(), y, front - chip()],
+        [x + w - chip(), y, row + chip()],
+        [x + chip(), y, row + chip()],
+        random() < 0.3 ? stone : plaster,
+      );
+      x += w;
+    }
+    row += deep;
+  }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("tint", new Float32BufferAttribute(tints, 4));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  return geometry;
+  const shade = new BufferGeometry();
+  shade.setAttribute("position", geometry.getAttribute("position"));
+  shade.setIndex(casters);
+  return { geometry, shade };
 }
