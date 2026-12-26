@@ -16,7 +16,6 @@ import { sanctuary } from "./sanctuary";
 import { SkyLife } from "./SkyLife";
 import { Firelight } from "./Firelight";
 import { Fronds } from "./Fronds";
-import { Plumage } from "./Plumage";
 
 const { smoothstep, lerp } = MathUtils;
 const COVERED = 2.8;
@@ -163,7 +162,6 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
           side={DoubleSide}
         />
       </mesh>
-      <Plumage low={low} uniforms={uniforms} />
       <Fronds low={low} uniforms={uniforms} />
       <SkyLife low={low} uniforms={uniforms} />
       <Firelight low={low} uniforms={uniforms} />
