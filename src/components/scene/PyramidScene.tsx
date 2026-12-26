@@ -8,6 +8,7 @@ import {
   RepeatWrapping,
   TextureLoader,
   Vector2,
+  WebGLRenderer,
 } from "three";
 import canopyUrl from "../../assets/canopy.webp";
 import patinaUrl from "../../assets/patina.webp";
@@ -213,56 +214,35 @@ function useMedia(query: string) {
   return value;
 }
 
-export function PyramidScene() {
+export default function PyramidScene({ onFail }: { onFail: () => void }) {
   const mobile = useMedia("(max-width: 760px), (pointer: coarse)");
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const low = mobile || navigator.hardwareConcurrency <= 4;
-  const [supported, setSupported] = useState(() => {
-    const context = document.createElement("canvas").getContext("webgl2");
-    context?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!context;
-  });
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const refresh = () => {
-      const page = window.scrollY / window.innerHeight;
-      root.current?.style.setProperty("--veil", String(1 - smoothstep(page, 0.5, 0.9)));
-      root.current?.style.setProperty("--reading", String(smoothstep(page, 1.63, 2.28)));
-      root.current?.toggleAttribute("data-crossing", page > 0.18 && page < 0.95);
-      root.current?.toggleAttribute("data-reading", page > 2.2);
-      if (!supported)
-        root.current?.style.setProperty("--nightfall", String(smoothstep(page, 0.4, 1.48)));
-      root.current?.toggleAttribute("data-panorama", page > 0.82 && page < 1.82);
-    };
-    refresh();
-    window.addEventListener("scroll", refresh, { passive: true });
-    window.addEventListener("resize", refresh);
-    return () => {
-      window.removeEventListener("scroll", refresh);
-      window.removeEventListener("resize", refresh);
-    };
-  }, [supported]);
   return (
-    <div className="canvas-root" ref={root} aria-hidden="true">
-      {supported ? (
-        <Canvas
-          dpr={[1, low ? 1.5 : 1.75]}
-          frameloop="demand"
-          gl={{ antialias: true, alpha: false }}
-          onCreated={({ gl }) => {
-            gl.domElement.addEventListener("webglcontextlost", () => setSupported(false), {
-              once: true,
-            });
-          }}
-          camera={{ fov: 34, near: 0.5, far: 100 }}
-        >
-          <Suspense fallback={null}>
-            <Landscape low={low} reduced={reduced} />
-          </Suspense>
-        </Canvas>
-      ) : (
-        <div className="temple-poster" />
-      )}
-    </div>
+    <Canvas
+      dpr={[1, low ? 1.5 : 1.75]}
+      frameloop="demand"
+      gl={(defaults) => {
+        // Canvas creates the renderer in a promise, so no error boundary sees this fail.
+        try {
+          return new WebGLRenderer({ ...defaults, antialias: true, alpha: false });
+        } catch (error) {
+          onFail();
+          throw error;
+        }
+      }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("webglcontextlost", onFail, { once: true });
+        gl.debug.onShaderError = (context, program) => {
+          console.error("Scene shader failed", context.getProgramInfoLog(program));
+          onFail();
+        };
+      }}
+      camera={{ fov: 34, near: 0.5, far: 100 }}
+    >
+      <Suspense fallback={null}>
+        <Landscape low={low} reduced={reduced} />
+      </Suspense>
+    </Canvas>
   );
 }

@@ -970,11 +970,7 @@ a.edu-item--link:hover {
 }
 
 /* Short or narrow landscape screens: the copy reaches past the fixed shade on the left. */
-@media (orientation: landscape) and (max-width: 1180px) {
-  .topbar::before {
-    opacity: 0.62;
-  }
-
+@media (orientation: landscape) and (max-width: 1279px) {
   .hero-copy {
     position: relative;
   }
@@ -984,11 +980,47 @@ a.edu-item--link:hover {
     position: absolute;
     z-index: -1;
     inset: -5rem auto -5rem -4rem;
-    width: calc(42vw + 8rem);
+    width: max(42vw + 8rem, 32rem);
     pointer-events: none;
     background: #06101e9e;
     mask-image: linear-gradient(transparent, #000 5rem calc(100% - 5rem), transparent),
       linear-gradient(90deg, #000 calc(100% - 8rem), transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* The fixed shade is off here, so the copy's own shade does all the work. */
+@media (orientation: landscape) and (max-width: 720px) {
+  .hero-copy::before {
+    background: #06101ecc;
+  }
+}
+
+/* Shades the nav from behind the page, because short screens put the name up here too. */
+@media (orientation: landscape) and (min-width: 721px) and (max-width: 1180px) {
+  .canvas-root::after {
+    background: linear-gradient(#070b1695, #070b1687 2.6rem, transparent 4.4rem),
+      linear-gradient(#060f22aa, transparent 16%),
+      rgba(5, 10, 22, calc(var(--reading, 0) * 0.68));
+  }
+}
+
+/* The name fits on one line here, well past the rest of the copy, so it gets its own shade. */
+@media (orientation: landscape) and (max-width: 839px) {
+  .hero-brand {
+    position: relative;
+  }
+
+  .hero-brand::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3rem auto -2.5rem 0;
+    width: calc(75vw + 7rem);
+    pointer-events: none;
+    background: #06101eb0;
+    mask-image: linear-gradient(transparent, #000 2.5rem calc(100% - 2.2rem), transparent),
+      linear-gradient(90deg, transparent 15rem, #000 21rem calc(100% - 6rem), transparent);
     mask-composite: intersect;
   }
 }

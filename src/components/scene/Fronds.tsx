@@ -12,23 +12,31 @@ function jungle(low: boolean) {
     grow: number[] = [],
     indices: number[] = [];
 
-  // True when a point would hide a guardian's face from anywhere on the camera sweep.
+  // Lines from each guardian's eyes to the camera, along its whole sweep.
+  const sightlines: { face: number; rx: number; ry: number; rz: number; length: number }[] = [];
+  for (const face of [-1.87, -1.03, 1.03, 1.87]) {
+    for (let k = 0; k <= 8; k++) {
+      const orbit = 0.57 - k * 0.0975;
+      for (const far of [30.5, 48.5]) {
+        const rx = Math.sin(orbit) * far - face,
+          ry = 5 + k * 0.53,
+          rz = Math.cos(orbit) * far - 8.5;
+        sightlines.push({ face, rx, ry, rz, length: rx * rx + ry * ry + rz * rz });
+      }
+    }
+  }
   const hides = (x: number, y: number, z: number) => {
     if (z < 8.4) return false;
-    for (const face of [-1.87, -1.03, 1.03, 1.87]) {
-      for (let k = 0; k <= 8; k++) {
-        const orbit = 0.57 - k * 0.0975;
-        for (const far of [30.5, 48.5]) {
-          const rx = Math.sin(orbit) * far - face,
-            ry = 5 + k * 0.53,
-            rz = Math.cos(orbit) * far - 8.5;
-          const px = x - face,
-            py = y - 0.7,
-            pz = z - 8.5;
-          const t = (px * rx + py * ry + pz * rz) / (rx * rx + ry * ry + rz * rz);
-          if (t > 0 && t < 1 && Math.hypot(px - rx * t, py - ry * t, pz - rz * t) < 0.62) return true;
-        }
-      }
+    const py = y - 0.7,
+      pz = z - 8.5;
+    for (const { face, rx, ry, rz, length } of sightlines) {
+      const px = x - face;
+      const t = (px * rx + py * ry + pz * rz) / length;
+      if (t <= 0 || t >= 1) continue;
+      const dx = px - rx * t,
+        dy = py - ry * t,
+        dz = pz - rz * t;
+      if (dx * dx + dy * dy + dz * dz < 0.62 * 0.62) return true;
     }
     return false;
   };
