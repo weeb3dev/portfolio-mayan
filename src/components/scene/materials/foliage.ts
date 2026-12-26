@@ -251,7 +251,9 @@ export function createGroundMaterial() {
         float plaza = 1.0 - smoothstep(11.5, 15.5, length(g * vec2(1.0, 0.92)) + edge);
         float road = 1.0 - smoothstep(1.35, 1.9, abs(g.x) + (n2.r - 0.5) * 1.1);
         road *= step(0.0, g.y);
-        vec3 grass = mix(vec3(0.075, 0.10, 0.035), vec3(0.19, 0.2, 0.075), n2.r);
+        vec4 n3 = texture2D(uNoise, g * vec2(1.35, 0.9));
+        vec3 grass = mix(vec3(0.045, 0.075, 0.028), vec3(0.135, 0.165, 0.06), n2.r);
+        grass *= 0.45 + 1.1 * n3.g;
         vec3 dust = mix(vec3(0.36, 0.31, 0.22), vec3(0.5, 0.44, 0.32), n2.g);
         dust = mix(dust, grass * 1.3, smoothstep(0.48, 0.7, n1.g) * 0.75);
         vec3 col = mix(grass, dust, plaza * 0.75);
@@ -259,6 +261,9 @@ export function createGroundMaterial() {
         // Contact shade where the pyramid meets the ground.
         vec2 q = max(abs(g) - 6.95, 0.0);
         col *= mix(0.45, 1.0, smoothstep(0.0, 1.1, length(q)));
+        // The clearing ends in canopy shade, broken by a few patches of sun.
+        float canopy = smoothstep(11.0, 17.0, length(g) + (n1.b - 0.5) * 6.0);
+        col *= 1.0 - canopy * (0.72 - 0.5 * smoothstep(0.55, 0.72, n2.b));
         diffuseColor.rgb = col;`,
       )
       .replace(

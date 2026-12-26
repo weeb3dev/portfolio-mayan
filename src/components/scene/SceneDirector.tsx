@@ -8,7 +8,7 @@ import { lookAt, shotAt, sunAt } from "./timeline";
 import type { Quality } from "./quality";
 
 const { smoothstep, damp, clamp } = THREE.MathUtils;
-const MOON_DIR = new THREE.Vector3(-0.24, 0.52, -0.97).normalize();
+const MOON_DIR = new THREE.Vector3(-0.24, 0.42, -0.97).normalize();
 /** Seconds the terraces take to unlock, however fast the visitor scrolls. */
 const OPEN_SECONDS = 4.2;
 

@@ -45,18 +45,19 @@ export function ScrollProvider({ children }: Props) {
       onUpdate: (self) => setScrollProgress(self.progress),
     });
 
-    // Hero fade / lift as you leave the first viewport
-    const heroTween = gsap.to(".hero-copy", {
-      opacity: 0,
-      y: -48,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
+    // Lifts as you leave the first viewport, staying solid until it is nearly gone
+    // so the copy never sits half-faded over daylight.
+    const heroTween = gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      })
+      .to(".hero-copy", { y: -48, ease: "none" }, 0)
+      .to(".hero-copy", { opacity: 0, ease: "power4.in" }, 0);
 
     const cueTween = gsap.to(".scroll-cue", {
       opacity: 0,

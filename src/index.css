@@ -87,8 +87,8 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(3, 8, 16, 0.72), rgba(3, 8, 16, 0.5) 3.2rem, transparent 9rem),
-    linear-gradient(90deg, rgba(3, 8, 16, 0.62), rgba(3, 8, 16, 0.42) 2.2rem, transparent 7rem);
+  background: linear-gradient(180deg, rgba(3, 8, 16, 0.82), rgba(3, 8, 16, 0.7) 2.9rem, transparent 9rem),
+    linear-gradient(90deg, rgba(3, 8, 16, 0.74), rgba(3, 8, 16, 0.62) 2.2rem, transparent 7.5rem);
 }
 
 /* Stands in for the morning sky until the first frame is ready. */
@@ -196,9 +196,9 @@ button {
   inset: -20% -38% -34% -34%;
   background: radial-gradient(
     closest-side,
-    rgba(4, 12, 18, 0.74),
-    rgba(4, 12, 18, 0.62) 48%,
-    rgba(4, 12, 18, 0.22) 78%,
+    rgba(4, 12, 18, 0.8),
+    rgba(4, 12, 18, 0.72) 50%,
+    rgba(4, 12, 18, 0.26) 79%,
     transparent
   );
   pointer-events: none;
@@ -295,7 +295,7 @@ button {
   position: absolute;
   z-index: -1;
   inset: -3.5rem -4.5rem -3rem -5rem;
-  background: radial-gradient(closest-side, rgba(4, 12, 18, 0.7), rgba(4, 12, 18, 0.45) 50%, transparent);
+  background: radial-gradient(closest-side, rgba(4, 12, 18, 0.8), rgba(4, 12, 18, 0.55) 50%, transparent);
 }
 
 .scroll-cue-bar {
@@ -965,15 +965,7 @@ a.edu-item--link:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -3.5rem -4.5rem -3rem -5rem;
-  background: radial-gradient(closest-side, rgba(4, 12, 18, 0.7), rgba(4, 12, 18, 0.45) 50%, transparent);
-}
-
-.scroll-cue-bar {
+  .scroll-cue-bar {
     animation: none;
   }
 
