@@ -45,11 +45,8 @@ export function ScrollProvider({ children }: Props) {
       onUpdate: (self) => setScrollProgress(self.progress),
     });
 
-    // Hero fade / lift as you leave the first viewport
-    const heroTween = gsap.to(".hero-copy", {
-      opacity: 0,
-      y: -48,
-      ease: "none",
+    // Keep copy opaque while it crosses the sun on portrait screens.
+    const heroTween = gsap.timeline({
       scrollTrigger: {
         trigger: ".hero",
         start: "top top",
@@ -57,15 +54,17 @@ export function ScrollProvider({ children }: Props) {
         scrub: true,
       },
     });
+    heroTween
+      .to(".hero-copy", { y: -48, ease: "none", duration: 1 })
+      .to(".hero-copy", { opacity: 0, ease: "power2.in", duration: 0.32 }, 0.68);
 
     const cueTween = gsap.to(".scroll-cue", {
-      opacity: 0,
-      ease: "none",
+      autoAlpha: 0,
+      duration: 0.25,
       scrollTrigger: {
         trigger: ".hero",
         start: "20% top",
-        end: "55% top",
-        scrub: true,
+        toggleActions: "play none none reverse",
       },
     });
 
@@ -73,9 +72,8 @@ export function ScrollProvider({ children }: Props) {
     const reveals = sections.map((el) =>
       gsap.fromTo(
         el,
-        { opacity: 0.25, y: 36 },
+        { y: 36 },
         {
-          opacity: 1,
           y: 0,
           ease: "power2.out",
           scrollTrigger: {

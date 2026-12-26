@@ -3,6 +3,7 @@
   --ink-soft: #5c3a2e;
   --oxblood: #8b3a2a;
   --ember: #c45c3a;
+  --ember-text: #e07f58;
   --limestone: #d9c4a0;
   --limestone-deep: #a89070;
   --night: #070b16;
@@ -80,6 +81,26 @@ button {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: linear-gradient(#17465b, #c09f70 44%, #102728 75%);
+}
+
+.canvas-root::before,
+.canvas-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.canvas-root::before {
+  opacity: var(--veil, 1);
+  background: radial-gradient(ellipse 61% 100% at 0% 78%, #061521fa, #081023ab 58%, transparent),
+    linear-gradient(transparent 73%, #060e18aa);
+}
+
+.canvas-root::after {
+  background: linear-gradient(#060f22aa, transparent 16%),
+    rgba(5, 10, 22, calc(var(--reading, 0) * 0.68));
 }
 
 .canvas-root canvas {
@@ -87,9 +108,39 @@ button {
   height: 100% !important;
 }
 
+.temple-poster,
+.temple-poster::after {
+  position: absolute;
+  inset: 0;
+  background: #071121 url("./assets/temple-day.webp") 68% top / cover no-repeat;
+}
+
+.temple-poster::after {
+  content: "";
+  background-image: url("./assets/temple-night.webp");
+  opacity: var(--nightfall, 0);
+}
+
+@media (orientation: portrait) {
+  .temple-poster,
+  .temple-poster::after {
+    --plate: max(65%, 98vw);
+    background-image: linear-gradient(transparent max(44%, 66vw), #071121 max(64.5%, 97vw)),
+      url("./assets/temple-day.webp");
+    background-size: 100% 100%, auto var(--plate);
+    background-position: 0 0, calc(50% - max(18.72vh, 28.2vw)) top;
+  }
+
+  .temple-poster::after {
+    background-image: linear-gradient(transparent max(44%, 66vw), #071121 max(64.5%, 97vw)),
+      url("./assets/temple-night.webp");
+  }
+}
+
 .site {
   position: relative;
   z-index: 1;
+  overflow-x: clip;
 }
 
 .noise {
@@ -112,7 +163,23 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 1.5rem;
-  mix-blend-mode: difference;
+  text-shadow: 0 1px 4px #070b16, 0 0 10px #070b1699;
+}
+
+/* Only darkens once sections, which hold pale images, scroll under the nav. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.2rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#070b16f0, #070b16d9 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.canvas-root[data-reading] ~ .topbar::before {
+  opacity: 1;
 }
 
 .brand-mark {
@@ -133,7 +200,7 @@ button {
 }
 
 .topbar-links a {
-  opacity: 0.75;
+  opacity: 0.9;
   transition: opacity 0.25s var(--ease-out);
 }
 
@@ -180,7 +247,7 @@ button {
 .hero-sub {
   font-size: clamp(0.95rem, 1.5vw, 1.1rem);
   line-height: 1.55;
-  color: var(--text-muted);
+  color: rgba(255, 246, 234, 0.82);
   max-width: 36ch;
   margin-bottom: 1.6rem;
 }
@@ -239,7 +306,8 @@ button {
   font-size: 0.68rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-on-sky);
+  text-shadow: 0 1px 3px #070b16;
 }
 
 .scroll-cue-bar {
@@ -281,7 +349,20 @@ button {
   font-size: 0.62rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-on-sky);
+  text-shadow: 0 1px 3px #070b16;
+}
+
+/* The two small labels that sit straight on the picture share the numeral's backing. */
+.progress-label,
+.scroll-cue > span {
+  padding: 0.3rem 0.12rem;
+  border-radius: 0.3rem;
+  background: #070b16d1;
+}
+
+.scroll-cue > span {
+  padding: 0.12rem 0.2rem 0.12rem 0.4rem;
 }
 
 .maya-numeral {
@@ -291,10 +372,10 @@ button {
   padding: 0.45rem 0.35rem;
   border: 1px solid rgba(255, 246, 234, 0.18);
   border-radius: 0.45rem;
-  background: rgba(7, 11, 22, 0.35);
+  background: #070b16d1;
   backdrop-filter: blur(6px);
   min-width: 1.8rem;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .maya-numeral--inline {
@@ -359,7 +440,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--dawn);
 }
 
 .stepped-divider {
@@ -381,8 +462,8 @@ button {
     180deg,
     transparent 0%,
     rgba(10, 8, 7, 0.55) 8%,
-    rgba(14, 11, 9, 0.92) 22%,
-    #120e0c 100%
+    rgba(14, 11, 9, 0.56) 22%,
+    rgba(14, 11, 9, 0.52) 100%
   );
 }
 
@@ -472,7 +553,7 @@ a.edu-item--link:hover {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .project-card-link {
@@ -610,7 +691,7 @@ a.edu-item--link:hover {
   font-size: clamp(2rem, 4vw, 2.75rem);
   letter-spacing: -0.04em;
   line-height: 1;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .project-featured-metric-label {
@@ -659,7 +740,7 @@ a.edu-item--link:hover {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
   margin-bottom: 0.45rem;
 }
 
@@ -726,7 +807,7 @@ a.edu-item--link:hover {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--ember-text);
   margin-bottom: 0.15rem;
 }
 
@@ -850,13 +931,121 @@ a.edu-item--link:hover {
   color: var(--text-muted);
 }
 
+@media (max-width: 1120px) {
+  .progress-rail {
+    left: 0;
+    pointer-events: none;
+  }
+}
+
+@media (orientation: portrait), (max-width: 720px) {
+  .canvas-root::after {
+    background-image: linear-gradient(#060f2255, transparent 7%);
+  }
+
+  /* On tall screens the copy climbs over the temple, so its shade travels with it. */
+  .canvas-root::before {
+    display: none;
+  }
+
+  .hero-copy {
+    position: relative;
+  }
+
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -7rem -100vw -9rem;
+    pointer-events: none;
+    background: linear-gradient(
+      transparent,
+      #06101e59 3.2rem,
+      #06101ec9 7rem,
+      #06101ed1 calc(100% - 10rem),
+      #06101e8c calc(100% - 5rem),
+      transparent
+    );
+  }
+}
+
+/* Short or narrow landscape screens: the copy reaches past the fixed shade on the left. */
+@media (orientation: landscape) and (max-width: 1279px) {
+  .hero-copy {
+    position: relative;
+  }
+
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -5rem auto -5rem -4rem;
+    width: max(42vw + 8rem, 32rem);
+    pointer-events: none;
+    background: #06101e9e;
+    mask-image: linear-gradient(transparent, #000 5rem calc(100% - 5rem), transparent),
+      linear-gradient(90deg, #000 calc(100% - 8rem), transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* The fixed shade is off here, so the copy's own shade does all the work. */
+@media (orientation: landscape) and (max-width: 720px) {
+  .hero-copy::before {
+    background: #06101ecc;
+  }
+}
+
+/* Shades the nav from behind the page, because short screens put the name up here too. */
+@media (orientation: landscape) and (min-width: 721px) and (max-width: 1180px) {
+  .canvas-root::after {
+    background: linear-gradient(#070b1695, #070b1687 2.6rem, transparent 4.4rem),
+      linear-gradient(#060f22aa, transparent 16%),
+      rgba(5, 10, 22, calc(var(--reading, 0) * 0.68));
+  }
+}
+
+/* The name fits on one line here, well past the rest of the copy, so it gets its own shade. */
+@media (orientation: landscape) and (max-width: 839px) {
+  .hero-brand {
+    position: relative;
+  }
+
+  .hero-brand::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3rem auto -2.5rem 0;
+    width: calc(75vw + 7rem);
+    pointer-events: none;
+    background: #06101eb0;
+    mask-image: linear-gradient(transparent, #000 2.5rem calc(100% - 2.2rem), transparent),
+      linear-gradient(90deg, transparent 15rem, #000 21rem calc(100% - 6rem), transparent);
+    mask-composite: intersect;
+  }
+}
+
 @media (max-width: 720px) {
+  .topbar {
+    transition: opacity 0.25s var(--ease-out), visibility 0.25s;
+  }
+
+  .canvas-root[data-crossing] ~ .topbar:not(:focus-within) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
   .topbar-links {
     display: none;
   }
 
   .progress-rail {
     left: 0.55rem;
+    opacity: 0;
+  }
+
+  .canvas-root[data-panorama] ~ .progress-rail {
+    opacity: 1;
   }
 
   .scroll-cue {

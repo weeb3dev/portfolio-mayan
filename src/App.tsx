@@ -1,22 +1,14 @@
-import { lazy, Suspense } from "react";
+import { Backdrop } from "./components/Backdrop";
 import { ScrollProvider } from "./components/ScrollProvider";
 import { Hero } from "./components/Hero";
 import { CodexSections } from "./components/CodexSections";
 import { ProgressRail } from "./components/ProgressRail";
 import "@fontsource/noto-sans-mayan-numerals/400.css";
 
-const PyramidScene = lazy(() =>
-  import("./components/scene/PyramidScene").then((m) => ({
-    default: m.PyramidScene,
-  })),
-);
-
 export default function App() {
   return (
     <ScrollProvider>
-      <Suspense fallback={null}>
-        <PyramidScene />
-      </Suspense>
+      <Backdrop />
       <div className="noise" />
       <header className="topbar">
         <a className="brand-mark" href="#top">
