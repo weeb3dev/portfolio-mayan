@@ -5,9 +5,9 @@ import { CodexSections } from "./components/CodexSections";
 import { ProgressRail } from "./components/ProgressRail";
 import "@fontsource/noto-sans-mayan-numerals/400.css";
 
-const PyramidScene = lazy(() =>
-  import("./components/scene/PyramidScene").then((m) => ({
-    default: m.PyramidScene,
+const CalendarScene = lazy(() =>
+  import("./components/scene/CalendarScene").then((m) => ({
+    default: m.CalendarScene,
   })),
 );
 
@@ -15,7 +15,7 @@ export default function App() {
   return (
     <ScrollProvider>
       <Suspense fallback={null}>
-        <PyramidScene />
+        <CalendarScene />
       </Suspense>
       <div className="noise" />
       <header className="topbar">
