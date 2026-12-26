@@ -7,6 +7,17 @@ export type ExperienceItem = {
 
 export const experience: ExperienceItem[] = [
   {
+    dates: "Nov 2026 – Present",
+    title: "Member Operations & Investor Relations",
+    org: "Embarc Collective · Tampa",
+    bullets: [
+      "Handle day-to-day member operations: monthly onboarding, agreements and licensing, subscriptions and invoicing, office moves, and the member helpdesk.",
+      "Lead investor relations operations: expanding the investor network, batched outreach and follow-ups, reply logging, investor CRM upkeep, and matching investors with member companies.",
+      "Administer core business systems and their automations, keep member data consistent, and test a new in-house member operations app as its first user.",
+      "Experiment with AI tools, agentic workflows, and GTM engineering. Used Claude, Firecrawl, and Clay to build an enriched list of warm and cold investors matched to a member company's sector, stage, and round, then turned it into a repeatable skill for any member company.",
+    ],
+  },
+  {
     dates: "Oct 2026 – Present",
     title: "AI Training Expert",
     org: "micro1 · Contract",

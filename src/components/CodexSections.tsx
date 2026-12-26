@@ -87,9 +87,11 @@ export function CodexSections() {
           <SectionKicker index={6} label="Contact" />
           <h2>Let’s talk</h2>
           <p>
-            Looking for Technical GTM, Product Marketing, Developer Relations,
-            and AI Engineering roles. Happy to chat about tech startups, AI
-            developer tools, LLMs, agents, sustainability, and gardening.
+            Open to collaborations, speaking, and community events in Tampa Bay
+            and beyond. I run quarterly Grok Build and Grok Bot events locally
+            and make the occasional how-to video. Happy to chat about tech
+            startups, AI developer tools, LLMs, agents, sustainability, and
+            gardening.
           </p>
           <div className="contact-row">
             <a className="btn btn-primary" href="mailto:alberto@weeb3.dev">
