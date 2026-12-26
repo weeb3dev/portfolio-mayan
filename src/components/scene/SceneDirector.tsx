@@ -77,13 +77,13 @@ export function SceneDirector({ quality, reduced }: { quality: Quality; reduced:
     moveTerraces(stage.open, stage.time);
 
     const look = lookAt(s);
+    // Burns lower once text starts to pass over it.
+    const hush = 1 - 0.6 * smoothstep(s, 1.72, 2.2);
     U.uTime.value = stage.time;
     U.uNight.value = stage.night;
     U.uDusk.value = smoothstep(s, 0.7, 1.05) * (1 - smoothstep(s, 1.15, 1.45));
-    // Burns lower once text starts to pass over it.
-    const hush = 1 - 0.45 * smoothstep(s, 1.75, 2.3);
     U.uOpen.value = reduced ? 0 : smoothstep(stage.open, 0, 0.5) * hush;
-    U.uGlyph.value = smoothstep(s, 1.18, 1.65);
+    U.uGlyph.value = smoothstep(s, 1.18, 1.65) * (0.25 + 0.75 * hush);
     U.uFire.value = smoothstep(s, 1.02, 1.35);
     U.uZenith.value.copy(look.zenith);
     U.uMid.value.copy(look.mid);

@@ -90,6 +90,8 @@ Stone stoneAt() {
   float paint = smoothstep(0.62, 0.82, big.g + (1.0 - vData.y) * 0.18) * (1.0 - lichen);
   col = mix(col, vec3(0.42, 0.105, 0.06), paint * mix(0.24, 0.5, carved));
 
+  col *= 1.0 + 0.22 * carved;
+
   st.height = seen * joint * 0.012 + seen * id * 0.006 + fine.r * 0.012 * (1.0 - smoothstep(0.01, 0.05, px));
   st.rough = 0.93;
   st.glyph = 0.0;

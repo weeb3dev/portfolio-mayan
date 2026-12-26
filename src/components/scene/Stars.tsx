@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { U } from "./materials/uniforms";
-import { stage } from "./stage";
+import { BAND, BAND_AXIS, stage } from "./stage";
 
 const RADIUS = 100;
 
@@ -96,11 +96,20 @@ function buildStars(count: number) {
   const pos = new Float32Array((count + NAMED.length) * 3);
   const star = new Float32Array((count + NAMED.length) * 4);
   const v = new THREE.Vector3();
+  const across = BAND.clone().cross(BAND_AXIS);
   for (let i = 0; i < count; i++) {
-    const y = Math.random() * 1.15 - 0.15;
     const a = Math.random() * Math.PI * 2;
-    const h = Math.sqrt(Math.max(0, 1 - y * y));
-    v.set(Math.cos(a) * h, y, Math.sin(a) * h).multiplyScalar(RADIUS);
+    if (i % 5 < 2) {
+      // Two in five crowd into the Milky Way, which gives it grain instead of smoke.
+      const lon = Math.random() * Math.PI - 0.5;
+      const lat = (Math.random() + Math.random() + Math.random() - 1.5) * 0.3;
+      v.copy(BAND_AXIS).multiplyScalar(Math.cos(lon)).addScaledVector(across, -Math.sin(lon)).addScaledVector(BAND, lat);
+      v.normalize().multiplyScalar(RADIUS);
+    } else {
+      const y = Math.random() * 1.15 - 0.15;
+      const h = Math.sqrt(Math.max(0, 1 - y * y));
+      v.set(Math.cos(a) * h, y, Math.sin(a) * h).multiplyScalar(RADIUS);
+    }
     v.toArray(pos, i * 3);
     // Steep magnitude curve: many faint, very few bright.
     star.set([Math.pow(Math.random(), 5) * 0.8, Math.random(), 1.2 + Math.random() * 2.6, Math.pow(Math.random(), 1.6)], i * 4);

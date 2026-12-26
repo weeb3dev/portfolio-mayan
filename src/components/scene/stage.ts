@@ -19,6 +19,12 @@ export const stage = {
   still: false,
 };
 
+/** The Milky Way's plane: along the bearing of the night shots, so it stands upright, leaning slightly. */
+const BAND_AZ = 0.55;
+export const BAND_AXIS = new THREE.Vector3(-Math.sin(BAND_AZ), 0.35, -Math.cos(BAND_AZ)).normalize();
+export const BAND = new THREE.Vector3(Math.cos(BAND_AZ) * 0.96, 0.3, -Math.sin(BAND_AZ) * 0.96);
+BAND.addScaledVector(BAND_AXIS, -BAND.dot(BAND_AXIS)).normalize();
+
 let panelTop = 0;
 let maxScroll = 0;
 

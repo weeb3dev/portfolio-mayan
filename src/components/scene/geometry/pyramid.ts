@@ -80,7 +80,7 @@ function terrace(b: MeshBuilder, i: number) {
   const pitch = (outer - inner) / bays;
   const p0 = 0.16;
   const p1 = 0.76;
-  const depth = 0.1;
+  const depth = 0.05;
 
   for (let side = 0; side < 4; side++) {
     b.transform = quarterTurn(side);
@@ -99,11 +99,11 @@ function terrace(b: MeshBuilder, i: number) {
         const rb = xa + dir * pitch;
         const r = (x: number, top: boolean): V3 => [x, at(top ? p1 : p0), (top ? z1 : z0) + 0.006];
         const [r0, r1] = [Math.min(ra, rb), Math.max(ra, rb)];
-        b.quad(r(r0, false), r(r1, false), r(r1, true), r(r0, true), { ao: [0.72, 0.42] });
+        b.quad(r(r0, false), r(r1, false), r(r1, true), r(r0, true), { ao: [0.6, 0.4] });
         b.quad(q(x0, false, true), q(x1, false, true), q(x1, true, true), q(x0, true, true), { ao: [0.85, 0.98] });
         b.quad(q(x0, true, true), q(x1, true, true), q(x1, true, false), q(x0, true, false), { ao: 0.8 });
-        b.quad(q(x1, false, true), q(x1, false, false), q(x1, true, false), q(x1, true, true), { ao: 0.7 });
-        b.quad(q(x0, false, false), q(x0, false, true), q(x0, true, true), q(x0, true, false), { ao: 0.7 });
+        b.quad(q(x1, false, true), q(x1, false, false), q(x1, true, false), q(x1, true, true), { ao: 0.9 });
+        b.quad(q(x0, false, false), q(x0, false, true), q(x0, true, true), q(x0, true, false), { ao: 0.9 });
       }
     }
 

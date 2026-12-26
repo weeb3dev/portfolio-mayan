@@ -20,7 +20,7 @@ type Look = {
 };
 
 const LOOKS: Look[] = [
-  { s: 0, zenith: lin("#072a42"), mid: lin("#26708a"), horizon: lin("#f0b981"), fog: lin("#8a9c96"), fogSun: lin("#ffc283"), density: 0.0128, key: lin("#ffc583"), keyPower: 7.2, sky: lin("#6ea4c2"), ground: lin("#5d4c30"), ambient: 0.5, exposure: 0.95 },
+  { s: 0, zenith: lin("#072a42"), mid: lin("#2f7d97"), horizon: lin("#f5c08a"), fog: lin("#8a9c96"), fogSun: lin("#ffc283"), density: 0.0128, key: lin("#ffc583"), keyPower: 7.2, sky: lin("#6ea4c2"), ground: lin("#5d4c30"), ambient: 0.5, exposure: 0.95 },
   { s: 0.62, zenith: lin("#0a3a58"), mid: lin("#3b87a0"), horizon: lin("#efcf9c"), fog: lin("#9db0a8"), fogSun: lin("#ffdca6"), density: 0.0125, key: lin("#ffe2b4"), keyPower: 6.2, sky: lin("#7db2cc"), ground: lin("#6a5838"), ambient: 0.55, exposure: 0.95 },
   { s: 1.04, zenith: lin("#101a3a"), mid: lin("#8a4247"), horizon: lin("#ff9546"), fog: lin("#a9654c"), fogSun: lin("#ff9f50"), density: 0.0165, key: lin("#ff9546"), keyPower: 5.2, sky: lin("#6a6590"), ground: lin("#5b3020"), ambient: 0.55, exposure: 0.95 },
   { s: 1.38, zenith: lin("#090f26"), mid: lin("#2f2450"), horizon: lin("#a84a38"), fog: lin("#3a2740"), fogSun: lin("#b5553c"), density: 0.0175, key: lin("#ff7a40"), keyPower: 0, sky: lin("#3b3b74"), ground: lin("#271823"), ambient: 0.55, exposure: 1 },
@@ -80,9 +80,9 @@ const WIDE: ShotKey[] = [
   { s: 3.4, az: 0.4, dist: 33, y: 2.4, ty: 10, sx: 0.17, sy: 0, fov: 38 },
 ];
 const TALL: ShotKey[] = [
-  { s: 0, az: 0.62, dist: 37, y: 3.2, ty: 6.6, sx: 0, sy: 0.15, fov: 46 },
+  { s: 0, az: 0.62, dist: 41, y: 3, ty: 6.6, sx: 0.02, sy: 0.215, fov: 46 },
   { s: 0.6, az: 0.76, dist: 34, y: 4.6, ty: 6, sx: 0, sy: 0.06, fov: 46 },
-  { s: 1.05, az: 0.98, dist: 27, y: 4, ty: 5, sx: 0, sy: 0, fov: 46 },
+  { s: 1.05, az: 0.84, dist: 26, y: 3.8, ty: 5.2, sx: 0.12, sy: 0, fov: 46 },
   { s: 1.4, az: 0.8, dist: 33, y: 2.8, ty: 7, sx: 0, sy: 0, fov: 46 },
   { s: 1.8, az: 0.58, dist: 38, y: 2.2, ty: 9.5, sx: 0, sy: 0, fov: 47 },
   { s: 2.6, az: 0.46, dist: 40, y: 2.4, ty: 9.5, sx: 0, sy: 0.12, fov: 47 },
