@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PART_COUNT } from "../geometry/pyramid";
+import { LIFT, PART_COUNT, TERRACE_H } from "../geometry/pyramid";
 import { AIR_GLSL, U } from "./uniforms";
 
 const VERT_PARS = /* glsl */ `
@@ -77,7 +77,7 @@ Stone stoneAt() {
   vec3 col = mix(pale, grey, smoothstep(0.35, 0.8, big.r) * 0.75);
   col *= 0.86 + 0.28 * fine.r;
   col *= mix(1.0, 0.8 + 0.4 * id, (1.0 - carved) * 0.8);
-  col *= mix(1.0, mix(0.66, 1.0, joint), seen);
+  col *= mix(1.0, mix(0.7, 1.0, joint), seen);
 
   // Rain streaks down the walls, lichen where water sits.
   float wall = 1.0 - smoothstep(0.4, 0.8, an.y);
@@ -140,7 +140,19 @@ const EMISSIVE = /* glsl */ `
   float seam = vData.w;
   if (vData.z > 2.5) {
     float flick = 0.82 + 0.18 * texture2D(uNoise, vec2(vP.x * 0.2 + vP.z * 0.2, uTime * 0.12 + vP.y * 0.1)).r;
-    totalEmissiveRadiance += mix(emberCol, gold, 0.45) * seam * seam * flick * 1.7 * max(uFire, uOpen);
+    vec3 heat = mix(emberCol, gold, 0.45) * seam * seam * flick * max(uFire, uOpen);
+    if (vData.x < 8.5) {
+      // Stepped-fret screen in front of the light, the same motif as the page dividers.
+      float along = abs(vN0.x) > abs(vN0.z) ? vP.z : vP.x;
+      float v = fract(vP.y / ${TERRACE_H.toFixed(4)}) * ${(TERRACE_H / LIFT).toFixed(4)};
+      float soft = fwidth(along) * 3.0;
+      float tri = abs(fract(along / 0.46) - 0.5) * 2.0;
+      float level = floor(tri * 4.0 + 0.001) / 3.0;
+      float hole = smoothstep(-0.06 - soft, 0.06 + soft, v - (0.12 + level * 0.62));
+      hole *= 1.0 - smoothstep(0.86, 0.92, v);
+      heat *= mix(0.1, 1.25, hole) * (0.7 + 0.5 * v);
+    }
+    totalEmissiveRadiance += heat * 1.7;
   } else if (seam > 0.0) {
     totalEmissiveRadiance += (diffuseColor.rgb * 1.6 + 0.12) * mix(emberCol, gold, seam * 0.5) * pow(seam, 2.2) * uOpen * 1.15;
     #ifdef READER

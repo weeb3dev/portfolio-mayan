@@ -50,8 +50,10 @@ export function lookAt(s: number): Look {
 const SUN: [number, number, number, number][] = [
   [0, -0.78, 0.46, 0.5],
   [0.62, 0.34, 0.78, 0.42],
-  [0.92, 0.93, 0.4, -0.13],
-  [1.14, 0.95, 0.27, -0.165],
+  [0.9, 0.93, 0.34, -0.2],
+  // Low and just south of west: the only window where terrace corners reach the balustrade.
+  [1.03, 0.935, 0.215, -0.29],
+  [1.16, 0.935, 0.16, -0.27],
   [1.38, 0.97, 0.02, -0.16],
   [1.8, 0.95, -0.3, -0.18],
 ];
@@ -71,7 +73,7 @@ type ShotKey = Shot & { s: number };
 const WIDE: ShotKey[] = [
   { s: 0, az: 0.62, dist: 27, y: 2.6, ty: 6.3, sx: 0.14, sy: 0, fov: 34 },
   { s: 0.6, az: 0.78, dist: 24, y: 4.2, ty: 5.2, sx: 0.06, sy: 0, fov: 34 },
-  { s: 1.05, az: 0.98, dist: 18.5, y: 3.6, ty: 3.9, sx: 0, sy: 0, fov: 34 },
+  { s: 1.05, az: 0.9, dist: 18.5, y: 3.4, ty: 4.0, sx: 0.07, sy: 0, fov: 34 },
   { s: 1.4, az: 0.8, dist: 24, y: 2.4, ty: 6.2, sx: 0, sy: 0, fov: 36 },
   { s: 1.8, az: 0.56, dist: 29, y: 1.9, ty: 8.6, sx: 0, sy: 0, fov: 38 },
   { s: 2.35, az: 0.46, dist: 31, y: 2.2, ty: 9.2, sx: 0.17, sy: 0, fov: 38 },

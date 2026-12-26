@@ -83,8 +83,8 @@ function Foreground() {
   const left = useRef<THREE.Mesh>(null);
   const right = useRef<THREE.Mesh>(null);
   const material = useMemo(createPalmMaterial, []);
-  const leftGeo = useMemo(() => buildPalm(11, 34, 91, 2.9), []);
-  const rightGeo = useMemo(() => buildPalm(8, 32, 417, 2.6), []);
+  const leftGeo = useMemo(() => buildPalm(9, 30, 91, 2.9), []);
+  const rightGeo = useMemo(() => buildPalm(7, 28, 417, 2.6), []);
 
   useFrame(({ camera }) => {
     const g = rig.current;

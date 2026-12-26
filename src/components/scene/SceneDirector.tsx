@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { BRAZIERS, PLATFORM_Y, TEMPLE_PART, TERRACES } from "./geometry/pyramid";
+import { BRAZIERS, LIFT, PLATFORM_Y, TEMPLE_PART, TERRACES } from "./geometry/pyramid";
 import { U } from "./materials/uniforms";
 import { measurePage, readScroll, stage } from "./stage";
 import { lookAt, shotAt, sunAt } from "./timeline";
@@ -9,7 +9,6 @@ import type { Quality } from "./quality";
 
 const { smoothstep, damp, clamp } = THREE.MathUtils;
 const MOON_DIR = new THREE.Vector3(-0.86, 0.5, -0.62).normalize();
-const LIFT = 0.36;
 /** Seconds the terraces take to unlock, however fast the visitor scrolls. */
 const OPEN_SECONDS = 4.2;
 

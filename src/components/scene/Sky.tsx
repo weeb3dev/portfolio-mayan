@@ -32,9 +32,9 @@ void main() {
   vec2 cuv = d.xz / (d.y + 0.16);
   float c1 = texture2D(uNoise, cuv * vec2(0.055, 0.12) + vec2(uTime * 0.0012, 0.2)).r;
   float c2 = texture2D(uNoise, cuv * vec2(0.17, 0.31) - vec2(uTime * 0.0021, 0.0)).g;
-  float cloud = smoothstep(0.5, 0.95, c1 * 0.72 + c2 * 0.38) * smoothstep(0.02, 0.2, d.y);
-  vec3 cloudCol = mix(uHorizon * 1.05, uFogSun * 1.25, 0.35 + 0.5 * pow(sd, 2.0));
-  col = mix(col, cloudCol, cloud * mix(0.42, 0.1, uNight) * (1.0 - smoothstep(0.3, 0.6, up) * 0.75));
+  float cloud = smoothstep(0.52, 0.95, c1 * 0.7 + c2 * 0.4) * smoothstep(0.02, 0.2, d.y);
+  vec3 cloudCol = mix(uHorizon, vec3(1.0, 0.95, 0.88) * dot(uHorizon, vec3(0.4)), 0.35) * 1.25 + uFogSun * pow(sd, 3.0) * 0.4;
+  col = mix(col, cloudCol, cloud * mix(0.5, 0.08, uNight) * (1.0 - smoothstep(0.22, 0.48, up)));
 
   // Milky Way: the Classic Maya saw it standing upright as the World Tree.
   float lat = dot(d, uBand);

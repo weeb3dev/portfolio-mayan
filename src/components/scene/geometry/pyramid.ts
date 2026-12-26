@@ -3,6 +3,8 @@ import { numeralCell } from "../maya/glyphs";
 
 /** 1 unit ≈ 4 m. Proportions follow El Castillo: nine terraces, 45° stairs, 91 steps a side. */
 export const TERRACES = 9;
+/** How far each terrace rises off the one below when the pyramid unlocks. */
+export const LIFT = 0.36;
 export const TERRACE_H = 0.667;
 export const PLATFORM_Y = TERRACES * TERRACE_H;
 /** Parts 0–8 are terraces, 9 the temple, 10 the fixed plaza furniture. */
@@ -65,15 +67,16 @@ function terrace(b: MeshBuilder, i: number) {
   band(b, halfAt(0.1), at(0.1), halfAt(0.82), at(0.82), { ao: [0.62, 0.72] });
   band(b, halfAt(0.82), at(0.82), head + 0.05, at(0.82), { ao: 0.45 });
   band(b, head + 0.05, at(0.82), head + 0.05, y1, { ao: [0.9, 1] });
-  band(b, head + 0.05, y1, nextFoot, y1, { ao: [1, 0.4], seam: [0.04, 0.8], kind: KIND.floor });
-  // Hidden until the terraces lift: the bright core, and the lid and underside around it.
-  band(b, nextFoot, y1, nextFoot * 0.8, y1, { ao: 0.5, seam: 1, kind: KIND.floor });
-  band(b, nextFoot * 0.8, y1, nextFoot * 0.78, y1 + TERRACE_H * 0.8, { ao: 1, seam: [1, 0.8], kind: KIND.ember });
-  if (i > 0) band(b, foot * 0.75, y0, foot + 0.035, y0, { ao: 0.4, seam: [1, 0.3] });
+  band(b, head + 0.05, y1, nextFoot, y1, { ao: [1, 0.4], seam: [0.03, 0.62], kind: KIND.floor });
+  // Hidden until the terraces lift: a lit frieze, with the lid and underside around it.
+  const core = nextFoot - 0.22;
+  band(b, nextFoot, y1, core, y1, { ao: 0.5, seam: [0.62, 0.9], kind: KIND.floor });
+  band(b, core, y1, core, y1 + LIFT + 0.06, { ao: 1, seam: 1, kind: KIND.ember });
+  if (i > 0) band(b, foot * 0.75, y0, foot + 0.035, y0, { ao: 0.4, seam: [0.75, 0.05] });
 
   const inner = STAIR_HALF + RAIL + 0.12;
   const outer = foot - CORNER - 0.12;
-  const bays = Math.max(1, Math.round((outer - inner) / 0.72));
+  const bays = Math.max(1, Math.round((outer - inner) / 1.05));
   const pitch = (outer - inner) / bays;
   const p0 = 0.16;
   const p1 = 0.76;
@@ -85,18 +88,18 @@ function terrace(b: MeshBuilder, i: number) {
     for (const dir of [-1, 1]) {
       for (let k = 0; k < bays; k++) {
         const xa = dir * (inner + k * pitch);
-        const xb = xa + dir * pitch * 0.5;
+        const xb = xa + dir * pitch * 0.36;
         const x0 = Math.min(xa, xb);
         const x1 = Math.max(xa, xb);
         const z0 = halfAt(p0);
         const z1 = halfAt(p1);
         const q = (x: number, top: boolean, out: boolean): V3 => [x, at(top ? p1 : p0), (top ? z1 : z0) + (out ? depth : -0.01)];
         // Shaded recess between this pilaster and the next.
-        const ra = xa + dir * pitch * 0.5;
+        const ra = xa + dir * pitch * 0.36;
         const rb = xa + dir * pitch;
         const r = (x: number, top: boolean): V3 => [x, at(top ? p1 : p0), (top ? z1 : z0) + 0.006];
         const [r0, r1] = [Math.min(ra, rb), Math.max(ra, rb)];
-        b.quad(r(r0, false), r(r1, false), r(r1, true), r(r0, true), { ao: [0.5, 0.26] });
+        b.quad(r(r0, false), r(r1, false), r(r1, true), r(r0, true), { ao: [0.72, 0.42] });
         b.quad(q(x0, false, true), q(x1, false, true), q(x1, true, true), q(x0, true, true), { ao: [0.85, 0.98] });
         b.quad(q(x0, true, true), q(x1, true, true), q(x1, true, false), q(x0, true, false), { ao: 0.8 });
         b.quad(q(x1, false, true), q(x1, false, false), q(x1, true, false), q(x1, true, true), { ao: 0.7 });
@@ -134,7 +137,7 @@ function terrace(b: MeshBuilder, i: number) {
       b.quad([l, y0, zb], [r, y0, zb], [r, y1, zt], [l, y1, zt], { ao: 1 });
     }
     b.quad([-W, y1, zt], [W, y1, zt], [W, y1, back], [-W, y1, back], { ao: 0.5, seam: [0.08, 0.8], kind: KIND.floor });
-    if (i > 0) b.quad([-W, y0, back], [W, y0, back], [W, y0, zb], [-W, y0, zb], { ao: 0.4, seam: [0.9, 0.15] });
+    if (i > 0) b.quad([-W, y0, back], [W, y0, back], [W, y0, zb], [-W, y0, zb], { ao: 0.4, seam: [0.6, 0.02] });
   }
   b.transform = null;
 }

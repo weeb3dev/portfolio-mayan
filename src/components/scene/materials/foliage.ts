@@ -173,7 +173,10 @@ export function buildPalm(fronds: number, leaflets: number, seedStart: number, s
         const tip = p.clone().addScaledVector(sideways, s * l * 0.62).addScaledVector(along, l * 0.7);
         tip.y -= l * 0.22;
         tip.z += s * l * 0.25;
-        tri(p, p.clone().addScaledVector(along, 0.045), tip, [t, t, t + 0.25], phase);
+        const belly = p.clone().lerp(tip, 0.45);
+        const width = along.clone().multiplyScalar(0.032);
+        tri(p, belly.clone().add(width), tip, [t, t, t + 0.25], phase);
+        tri(p, tip, belly.sub(width), [t, t + 0.25, t], phase);
       }
     }
   }
@@ -214,7 +217,7 @@ export function createPalmMaterial() {
       void main() {
         vec3 view = normalize(vWP - cameraPosition);
         // Kept dark on purpose: this is the backing the page text sits on.
-        vec3 col = vec3(0.03, 0.055, 0.026) * leafLight(normalize(vN), view, 0.35 + 0.5 * vT);
+        vec3 col = mix(vec3(0.016, 0.034, 0.02), vec3(0.05, 0.085, 0.03), vT * vT) * leafLight(normalize(vN), view, 0.35 + 0.5 * vT);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

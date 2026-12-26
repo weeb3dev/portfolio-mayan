@@ -299,8 +299,8 @@ export function LightColumn() {
             float n2 = texture2D(uNoise, vec2(vUv.x * 1.1, vUv.y * 0.22 - uTime * 0.035)).g;
             float core = exp(-x * x * 5.0) * (0.25 + n * n2 * 2.2);
             float fade = pow(1.0 - vUv.y, 1.7) * smoothstep(0.0, 0.012, vUv.y);
-            vec3 col = mix(vec3(1.0, 0.56, 0.2), vec3(0.42, 0.72, 0.86), smoothstep(0.0, 0.4, vUv.y));
-            gl_FragColor = vec4(col * core * fade * (1.0 - smoothstep(0.7, 1.0, x)) * uOpen * 0.34, 1.0);
+            vec3 col = mix(vec3(1.0, 0.56, 0.2), vec3(0.42, 0.72, 0.86), smoothstep(0.0, 0.22, vUv.y));
+            gl_FragColor = vec4(col * core * fade * (1.0 - smoothstep(0.7, 1.0, x)) * uOpen * 0.24, 1.0);
           }`,
       }),
     [],
