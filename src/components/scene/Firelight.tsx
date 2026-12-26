@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, type IUniform } from "three";
 import { ignition } from "./atmosphere";
 import { randomStream } from "./sanctuary";
@@ -75,6 +75,7 @@ export function Firelight({ low, uniforms }: { low: boolean; uniforms: Record<st
       .setAttribute("position", new Float32BufferAttribute(positions, 3))
       .setAttribute("kind", new Float32BufferAttribute(kinds, 1));
   }, [low]);
+  useEffect(() => () => sparks.dispose(), [sparks]);
   return (
     <points geometry={sparks} frustumCulled={false}>
       <shaderMaterial

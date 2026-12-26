@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, type IUniform } from "three";
 import { light, shared } from "./atmosphere";
 import { randomStream } from "./sanctuary";
@@ -12,6 +12,27 @@ function jungle(low: boolean) {
     grow: number[] = [],
     indices: number[] = [];
 
+  // True when a point would hide a guardian's face from anywhere on the camera sweep.
+  const hides = (x: number, y: number, z: number) => {
+    if (z < 8.4) return false;
+    for (const face of [-1.87, -1.03, 1.03, 1.87]) {
+      for (let k = 0; k <= 8; k++) {
+        const orbit = 0.57 - k * 0.0975;
+        for (const far of [30.5, 48.5]) {
+          const rx = Math.sin(orbit) * far - face,
+            ry = 5 + k * 0.53,
+            rz = Math.cos(orbit) * far - 8.5;
+          const px = x - face,
+            py = y - 0.7,
+            pz = z - 8.5;
+          const t = (px * rx + py * ry + pz * rz) / (rx * rx + ry * ry + rz * rz);
+          if (t > 0 && t < 1 && Math.hypot(px - rx * t, py - ry * t, pz - rz * t) < 0.62) return true;
+        }
+      }
+    }
+    return false;
+  };
+
   function plant(x: number, y: number, z: number, size: number, blades: number, joints: number) {
     const palm = size > 0.7 && random() < 0.24;
     for (let i = 0; i < blades; i++) {
@@ -22,6 +43,13 @@ function jungle(low: boolean) {
       const height = size * (0.34 + random() * 0.56);
       const half = palm ? 0.12 + radius * 0.26 : radius * (0.075 + random() * 0.085);
       const seed = random() * 0.98;
+      let blocked = false;
+      for (let t = 0.2; y < 0 && t <= 1.01 && !blocked; t += 0.1) {
+        const rise = y + height * t * (2.6 - 2.1 * t);
+        for (const s of [-half, 0, half])
+          blocked ||= hides(x + radius * dx * t + s * dz, rise, z + radius * dz * t - s * dx);
+      }
+      if (blocked) continue;
       for (let j = 0; j <= joints; j++) {
         const t = j / joints;
         const n = positions.length / 3;
@@ -59,6 +87,14 @@ function jungle(low: boolean) {
       const x = 1.65 + Math.pow(random(), 1.25) * (s > 0 ? 8.5 : 5.5);
       const size = 0.34 + Math.min(1.5, (x - 1.65) * (0.25 + random() * 0.24));
       plant(s * x, -0.08, 11.5 + random() * 13, size, 8, low ? 4 : 5);
+    }
+    // The sweep starts well to the right, so the near ground is planted along its arc.
+    for (let i = 0; i < 40; i++) {
+      const angle = s > 0 ? 0.1 + random() * 0.6 : -0.08 - random() * 0.35;
+      const far = 21 + random() * 15;
+      const x = Math.sin(angle) * far;
+      if (Math.abs(x) < 2.3) continue;
+      plant(x, -0.08, Math.cos(angle) * far, 0.55 + random() * 0.95, 7, low ? 4 : 5);
     }
     for (let i = 0; i < 9; i++) {
       for (let j = 0; j < (low ? 2 : 4); j++) {
@@ -104,7 +140,7 @@ const fragment =
   varying vec3 vLeaf, vPos, vNormal, vAcross;
   varying float vSun;
   void main() {
-    float s = abs(vLeaf.x), t = vLeaf.y;
+    float s = abs(vLeaf.x), t = clamp(vLeaf.y, 0., 1.);
     float palm = step(1., vLeaf.z);
     float seed = fract(vLeaf.z);
 
@@ -139,13 +175,14 @@ const fragment =
     // Light barely reaches the leaf bases and the floor of the thicket.
     color *= mix(.3, 1., smoothstep(0., .55, t)) * mix(.45, 1.06, smoothstep(0., 1.5, vPos.y + .9*portrait));
     color *= 1. - .54 * smoothstep(9., 15., vPos.z) * (1. - .6 * portrait);
-    color += torchlight(vPos) * green * 1.6;
+    color += torchlight(vPos, 0.) * green * 1.6;
     gl_FragColor = vec4(valley(color, vPos.y), alpha);
   }
 `;
 
 export function Fronds({ low, uniforms }: { low: boolean; uniforms: Record<string, IUniform> }) {
   const geometry = useMemo(() => jungle(low), [low]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} frustumCulled={false}>
       <shaderMaterial

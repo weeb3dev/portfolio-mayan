@@ -124,8 +124,16 @@ button {
 @media (orientation: portrait) {
   .temple-poster,
   .temple-poster::after {
-    background-size: auto max(65%, 63vw);
-    background-position: calc(50% - max(18.72vh, 18.15vw)) top;
+    --plate: max(65%, 98vw);
+    background-image: linear-gradient(transparent max(44%, 66vw), #071121 max(64.5%, 97vw)),
+      url("./assets/temple-day.webp");
+    background-size: 100% 100%, auto var(--plate);
+    background-position: 0 0, calc(50% - max(18.72vh, 28.2vw)) top;
+  }
+
+  .temple-poster::after {
+    background-image: linear-gradient(transparent max(44%, 66vw), #071121 max(64.5%, 97vw)),
+      url("./assets/temple-night.webp");
   }
 }
 
@@ -350,7 +358,7 @@ button {
 .scroll-cue > span {
   padding: 0.3rem 0.12rem;
   border-radius: 0.3rem;
-  background: #070b168c;
+  background: #070b16d1;
 }
 
 .scroll-cue > span {
@@ -364,10 +372,10 @@ button {
   padding: 0.45rem 0.35rem;
   border: 1px solid rgba(255, 246, 234, 0.18);
   border-radius: 0.45rem;
-  background: rgba(7, 11, 22, 0.35);
+  background: #070b16d1;
   backdrop-filter: blur(6px);
   min-width: 1.8rem;
-  color: var(--ember);
+  color: var(--ember-text);
 }
 
 .maya-numeral--inline {
@@ -958,6 +966,30 @@ a.edu-item--link:hover {
       #06101e8c calc(100% - 5rem),
       transparent
     );
+  }
+}
+
+/* Short or narrow landscape screens: the copy reaches past the fixed shade on the left. */
+@media (orientation: landscape) and (max-width: 1180px) {
+  .topbar::before {
+    opacity: 0.62;
+  }
+
+  .hero-copy {
+    position: relative;
+  }
+
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -5rem auto -5rem -4rem;
+    width: calc(42vw + 8rem);
+    pointer-events: none;
+    background: #06101e9e;
+    mask-image: linear-gradient(transparent, #000 5rem calc(100% - 5rem), transparent),
+      linear-gradient(90deg, #000 calc(100% - 8rem), transparent);
+    mask-composite: intersect;
   }
 }
 

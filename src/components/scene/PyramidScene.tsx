@@ -29,7 +29,14 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
   const [canopy, patina] = useLoader(TextureLoader, [canopyUrl, patinaUrl]);
   const temple = useMemo(() => sanctuary(low), [low]);
   const shadow = useMemo(() => new SunShadow(temple.shade, low ? 1024 : 2048), [temple, low]);
-  useEffect(() => () => shadow.dispose(), [shadow]);
+  useEffect(
+    () => () => {
+      shadow.dispose();
+      temple.geometry.dispose();
+      temple.shade.dispose();
+    },
+    [shadow, temple],
+  );
   const idleAt = useRef(0);
   const pace = useRef({ speed: 1, cost: 0, frames: 0 });
   const uniforms = useMemo(() => {
@@ -117,8 +124,10 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
     uniforms.night.value = smoothstep(page, 1.0, 1.56);
 
     // Trade resolution for frame rate on GPUs that cannot keep up.
-    if (delta < 0.5) {
-      run.cost += (delta - run.cost) * 0.06;
+    // Single stalls and frames after a sleep must not count as a slow GPU.
+    if (reduced || delta > 0.5) run.cost = run.frames = 0;
+    else {
+      run.cost += (Math.min(delta, 0.08) - run.cost) * 0.06;
       if (++run.frames > 50 && run.cost > (low ? 0.05 : 0.032) && gl.getPixelRatio() > 1) {
         setDpr(Math.max(1, gl.getPixelRatio() - 0.25));
         run.frames = 0;
@@ -138,7 +147,7 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
     const motion = uniforms.motion.value;
     const focus = uniforms.focus.value.set(
       0.5 + (1 - portrait) * (0.18 * (1 - travel) + 0.25 * reading),
-      lerp(0.455, 0.66, portrait) - travel * portrait * 0.17 ,
+      lerp(0.455, 0.66, portrait) - travel * portrait * 0.17,
     );
     const anchorX = (focus.x - 0.5) * aspect;
     const anchorY = focus.y - 0.5;

@@ -49,12 +49,13 @@ export const light =
   float flicker(float y) {
     return .92 + .05*sin(time*5. + y*4.) + .03*sin(time*9.);
   }
-  vec3 torchlight(vec3 p) {
+  // The masks (mask = 1) warm up evenly; stone and leaves follow the climbing flame.
+  vec3 torchlight(vec3 p, float mask) {
     float rail = length(vec2(abs(p.x)-1.27, p.z + p.y*.673 - 8.05));
     float door = length((p - vec3(0.,7.92,1.96)) * vec3(1.,.95,1.));
     float ember = .12 * dusk;
-    return vec3(1.,.39,.09) * flicker(p.y) * (.43*exp(-rail*2.45)*(ember + .88*lit(p.y))
-      + 1.48*exp(-door*1.48)*(ember + .88*lit(8.)));
+    return vec3(1.,.39,.09) * flicker(p.y) * (.43*exp(-rail*2.45)*(ember + .88*mix(lit(p.y),night,mask))
+      + 1.48*exp(-door*1.48)*(ember + .88*mix(lit(8.),night,mask)));
   }
   vec3 valley(vec3 color, float y) {
     float mist = (1. - smoothstep(-1.,3.8,y)) * .17;
@@ -87,7 +88,7 @@ export const skyFragment =
   // The two scales are complementary: 20 subdivisions and 13 major markers. They settle
   // into place on load, then turn against each other with the scroll.
   float calendar(vec2 p, float r) {
-    float angle = atan(p.x, p.y) / 6.2831853;
+    float angle = atan(p.x, p.y + .00001) / 6.2831853;
     float turn = motion * (exp(-time*1.24)*.19 + .001*time + .24*travel);
     float a = abs(fract(20. * (angle + turn) + .5) - .5);
     float b = abs(fract(13. * (angle - turn*.8) + .5) - .5);
@@ -110,8 +111,11 @@ export const skyFragment =
     vec2 from = vec2((seed.y - .5) * aspect * .7, .4 + .08*seed.x) - way*.1;
     vec2 q = p - from - way * t * .5;
     float tail = dot(q, -way);
+    // Ahead of the head the exponentials below would overflow.
+    if (tail < -.002) return 0.;
+    float trail = max(tail, 0.);
     float off = abs(dot(q, vec2(-way.y, way.x)));
-    return exp(-off*(900. + tail*2400.)) * smoothstep(-.002,.002,tail) * exp(-tail*17.)
+    return exp(-off*(900. + trail*2400.) - trail*17.) * smoothstep(-.002,.002,tail)
       * sin(3.1416*t);
   }
 
@@ -142,7 +146,7 @@ export const skyFragment =
 
     sky += night * night * vec3(.75,.9,1.) * meteor(p) * .9;
 
-    float set = 1. - smoothstep(.1,.4,night), rise = smoothstep(.4,.75,night);
+    float set = 1. - smoothstep(.1,.4,night), rise = smoothstep(.5,.8,night);
     sky = mix(sky, vec3(1.,.975,.77), (1. - smoothstep(.141,.143,r)) * set);
     float maria = smoothstep(.4,.8,texture2D(patina, toMoon*.8 + .31).r);
     sky = mix(sky, vec3(.78,.97,1.) * (1. - .17*cloud - .05*maria),
@@ -207,15 +211,15 @@ export const templeFragment =
     float split = smoothstep(.459,.5,max(joint.x,joint.y));
     color *= 1. - .21*split*(1.-abs(n.y))*step(1.55,abs(vPos.x))*step(vPos.y,7.2)*(1.-mask);
     color = mix(color, color * vec3(.65,.8,.57), smoothstep(.69,.85,moss + .08*grain));
-    color *= 1. - .54*smoothstep(9.,15.,vPos.z) * (1. - .6*portrait);
+    color *= 1. - .54*smoothstep(9.,15.,vPos.z) * (1. - .6*portrait*(1. - mask));
     float stairs = smoothstep(.9,1.18,abs(vPos.x)) * (1. - smoothstep(1.22,2.14,abs(vPos.x)));
     float shadow = smoothstep(.44,.56,mod(vPos.y,.8)) * (1. - smoothstep(.56,.68,mod(vPos.y,.8)));
     color *= 1. - (.4 * shadow + .31 * stairs) * (1. - smoothstep(6.9,7.3,vPos.y))
-      * smoothstep(.05,.3,vPos.y);
+      * max(mask,smoothstep(.05,.3,vPos.y));
 
     float glow = vTint.a - 2.*mask;
-    color += vec3(1.,.39,.09) * flicker(vPos.y) * glow * 1.86 * (.12*dusk + .88*lit(vPos.y));
-    color += torchlight(vPos);
+    color += vec3(1.,.39,.09) * flicker(vPos.y) * glow * 1.86 * (.12*dusk + .88*mix(lit(vPos.y),night,mask));
+    color += torchlight(vPos, mask);
     gl_FragColor = vec4(valley(color, vPos.y),1.);
   }
 `;

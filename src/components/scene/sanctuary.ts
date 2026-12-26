@@ -250,7 +250,7 @@ export function sanctuary(low: boolean) {
   block(0, -21, 7, 17, 20.99, 27, 0x2a5643);
   quad([-24, -0.02, 42], [24, -0.02, 42], [24, -0.02, 10], [-24, -0.02, 10], 0x2a5643);
   let row = 7.9;
-  while (row < 26) {
+  while (row < 31) {
     const deep = 0.5 + random() * 0.62;
     let x = -1.62 + random() * 0.3;
     while (x < 1.2) {

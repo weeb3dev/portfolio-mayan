@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, type IUniform } from "three";
 import { randomStream } from "./sanctuary";
 
@@ -87,6 +87,13 @@ export function SkyLife({ low, uniforms }: { low: boolean; uniforms: Record<stri
       new BufferGeometry().setAttribute("position", new Float32BufferAttribute(data, 3)),
     );
   }, [low]);
+  useEffect(
+    () => () => {
+      stars.dispose();
+      birds.dispose();
+    },
+    [stars, birds],
+  );
   return (
     <>
       <points geometry={stars} frustumCulled={false}>
