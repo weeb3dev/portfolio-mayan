@@ -35,14 +35,32 @@ export function sanctuary(low: boolean) {
   }
 
   // Origin is the centre of the footprint. Inset gives the batter of the walls.
-  function block(x: number, y: number, z: number, w: number, h: number, d: number,
-    color: number, inset = 0, ao = 0.76, glow = 0) {
+  function block(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: number,
+    inset = 0,
+    ao = 0.76,
+    glow = 0,
+  ) {
     const ring = (height: number, cut: number): Point[] => {
-      const l = x - w / 2 + cut, r = x + w / 2 - cut;
-      const f = z + d / 2 - cut, b = z - d / 2 + cut;
-      return [[l, height, f], [r, height, f], [r, height, b], [l, height, b]];
+      const l = x - w / 2 + cut,
+        r = x + w / 2 - cut;
+      const f = z + d / 2 - cut,
+        b = z - d / 2 + cut;
+      return [
+        [l, height, f],
+        [r, height, f],
+        [r, height, b],
+        [l, height, b],
+      ];
     };
-    const floor = ring(y, 0), roof = ring(y + h, inset);
+    const floor = ring(y, 0),
+      roof = ring(y + h, inset);
     for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
       quad(floor[i], floor[next], roof[next], roof[i], color, ao, glow);
@@ -54,18 +72,24 @@ export function sanctuary(low: boolean) {
   function plant(x: number, y: number, z: number, size: number, count: number) {
     for (let i = 0; i < count; i++) {
       const angle = random() * 6.28;
-      const dx = Math.cos(angle), dz = Math.sin(angle);
+      const dx = Math.cos(angle),
+        dz = Math.sin(angle);
       const r = size * (0.3 + random() * 0.9);
       const h = size * (0.3 + random() * 0.59);
       const w = r * (0.055 + random() * 0.095);
       const segments = low ? 3 : 4;
       for (const s of [-1, 1]) {
-        let spine: Point = [x, y, z], edge = spine;
+        let spine: Point = [x, y, z],
+          edge = spine;
         for (let j = 1; j <= segments; j++) {
           const t = j / segments;
           const half = w * Math.sin(Math.PI * t);
-          const tip: Point = [x + dx * r * t, y + h*t*(2.6-2.2*t), z + dz * r * t];
-          const side: Point = [tip[0] + dz * half * s, tip[1] - half * 0.68, tip[2] - dx * half * s];
+          const tip: Point = [x + dx * r * t, y + h * t * (2.6 - 2.2 * t), z + dz * r * t];
+          const side: Point = [
+            tip[0] + dz * half * s,
+            tip[1] - half * 0.68,
+            tip[2] - dx * half * s,
+          ];
           quad(spine, edge, side, tip, s === 1 ? 0x20523f : 0x549455, j === 1 ? 0.32 : 0.96);
           spine = tip;
           edge = side;
@@ -74,10 +98,24 @@ export function sanctuary(low: boolean) {
     }
   }
 
+  function disk(x: number, y: number, z: number, r: number, color: number, glow = 0) {
+    const count = low ? 8 : 14;
+    const rim = (i: number, depth: number): Point => {
+      const angle = (Math.PI * 2 * i) / count;
+      return [x + r * Math.cos(angle), y + r * Math.sin(angle), depth];
+    };
+    for (let i = 0; i < count; i++) {
+      const back = z - r * 0.48;
+      quad(rim(i, back), rim(i + 1, back), rim(i + 1, z), rim(i, z), color, 0.58, glow);
+      quad([x, y, z], rim(i, z), rim(i + 1, z), [x, y, z], color, 1, glow);
+    }
+  }
+
   // Nine terraces, inset wall panels, projecting cornices and corner pilasters.
   for (let i = 0; i < 9; i++) {
     const y = i * 0.8;
-    const w = 13.7 - i, d = w - 0.65;
+    const w = 13.7 - i,
+      d = w - 0.65;
     block(0, y, 0, w, 0.61, d, stone, 0.17, 0.59);
     block(0, y + 0.51, 0, w - 0.22, 0.12, d - 0.22, shadow);
     block(0, y + 0.62, 0, w - 0.12, 0.15, d - 0.12, plaster, -0.06);
@@ -89,8 +127,16 @@ export function sanctuary(low: boolean) {
         if (!k || !low) block(x, y + 0.16, d / 2, 0.54, 0.22, 0.045, k ? 0xba835d : gold);
       }
       for (let k = 0; k < d - 1; k++) {
-        block(s * (w / 2 - 0.13), y + 0.04, d / 2 - 0.6 - k,
-          0.3, 0.45, 0.93, k % 4 ? stone : red, 0.07);
+        block(
+          s * (w / 2 - 0.13),
+          y + 0.04,
+          d / 2 - 0.6 - k,
+          0.3,
+          0.45,
+          0.93,
+          k % 4 ? stone : red,
+          0.07,
+        );
       }
       for (let j = 0; j < (low ? 2 : 4); j++) {
         const x = 1.75 + random() * (w / 2 - 1.9);
@@ -100,7 +146,8 @@ export function sanctuary(low: boolean) {
   }
 
   // Central stair is continuous, with its own steeper profile above the terraces.
-  const rise = 7.2 / 54, tread = 4.85 / 54;
+  const rise = 7.2 / 54,
+    tread = 4.85 / 54;
   for (let i = 0; i < 54; i++) {
     block(0, i * rise, 7.28 - i * tread, 2.12, rise, 1.35, plaster, 0, 0.54);
   }
@@ -110,14 +157,17 @@ export function sanctuary(low: boolean) {
       const x = s * 1.27;
       block(x, i * 0.4, z - 0.63, 0.44, 0.56, 1.32, stone);
       block(x, i * 0.4 + 0.47, z - 0.1, 0.5, 0.12, 0.39, plaster);
-      block(x, i * 0.4 + 0.16, z + 0.04, 0.26, 0.28, 0.04, red, 0, 1, 0.38);
+      block(x, i * 0.4 + 0.16, z + 0.04, 0.26, 0.28, 0.04, red);
+      if (i % 2) disk(x, i * 0.4 + 0.3, z + 0.092, 0.096, gold, 0.83);
     }
   }
 
   // The summit house has a deep doorway, painted jambs and a mosaic lintel.
   block(0, 7.2, 0, 5.3, 0.2, 4.8, plaster);
   block(0, 7.4, -0.44, 4.65, 1.72, 2.6, red, 0.09);
-  block(0, 7.4, 0.92, 1.5, 1.72, 0.2, dark, 0, 0.3, 0.96);
+  block(0, 7.4, 0.92, 1.5, 1.72, 0.2, dark, 0, 0.3);
+  block(0, 7.4, 1.47, 0.78, 0.42, 0.61, shadow, -0.07);
+  block(0, 7.82, 1.47, 1.06, 0.09, 0.74, gold);
   for (const s of [-1, 1]) {
     block(s * 1.5, 7.4, 1.36, 1.61, 1.74, 1.34, red, 0.07);
     for (const x of [0.77, 1.14, 2.14]) {
@@ -131,21 +181,36 @@ export function sanctuary(low: boolean) {
 
   function mask(x: number, y: number, z: number, scale: number) {
     function tile(u: number, v: number, depth: number, w: number, h: number, c: number, light = 0) {
-      block(x + u * scale, y + v * scale, z + depth * scale, w * scale,
-        h * scale, 0.19 * scale, c, 0, 0.85, light);
+      block(
+        x + u * scale,
+        y + v * scale,
+        z + depth * scale,
+        w * scale,
+        h * scale,
+        0.19 * scale,
+        c,
+        0,
+        0.85,
+        light,
+      );
     }
     tile(0, 0, 0, 1.48, 1.19, shadow);
     tile(0, 0.07, 0.09, 1.29, 1.08, jade);
-    tile(0, 0.12, 0.22, 0.74, 0.26, dark);
+    tile(0, 0.12, 0.22, 0.98, 0.28, red);
+    tile(0, 0.17, 0.26, 0.89, 0.19, dark);
+    for (let i = -2; i <= 2; i++) tile(i * 0.135, 0.24, 0.3, 0.115, 0.11, plaster);
     for (const s of [-1, 1]) {
-      tile(0.25 * s, 0.16, 0.35, 0.12, 0.18, plaster);
-      tile(0.38 * s, 0.54, 0.18, 0.38, 0.3, dark);
-      tile(0.38 * s, 0.59, 0.32, 0.2, 0.18, gold, 0.85);
-      tile(0.4 * s, 0.85, 0.2, 0.63, 0.17, plaster);
-      tile(0.8 * s, 0.42, 0.1, 0.26, 0.48, gold);
-      tile(0.8 * s, 0.53, 0.23, 0.13, 0.24, red);
+      tile(0.39 * s, 0.12, 0.35, 0.085, 0.21, plaster);
+      tile(0.38 * s, 0.49, 0.18, 0.44, 0.4, dark);
+      disk(x + scale * s * 0.38, y + scale * 0.69, z + scale * 0.35, scale * 0.18, plaster);
+      disk(x + scale * s * 0.38, y + scale * 0.69, z + scale * 0.38, scale * 0.105, dark, 0.86);
+      tile(0.4 * s, 0.9, 0.23, 0.63, 0.1, gold);
+      tile(0.76 * s, 0.14, 0.1, 0.16, 0.68, jade);
+      disk(x + scale * s * 0.8, y + scale * 0.61, z + scale * 0.24, scale * 0.244, gold);
+      disk(x + scale * s * 0.8, y + scale * 0.61, z + scale * 0.28, scale * 0.135, red);
     }
-    tile(0, 0.44, 0.34, 0.26, 0.46, gold);
+    tile(0, 0.44, 0.34, 0.18, 0.46, gold);
+    tile(0, 0.42, 0.42, 0.34, 0.13, gold);
     tile(0, 1, 0.18, 0.34, 0.26, red);
   }
   for (const s of [-1, 1]) {
@@ -168,6 +233,33 @@ export function sanctuary(low: boolean) {
   }
   mask(0, 10.26, 1, 1.24);
   block(0, 11.76, 0.54, 1.45, 0.19, 1.03, plaster);
+  for (let i = -7; i <= 7; i++) {
+    const angle = i * 0.179;
+    const ray = (u: number, r: number, z: number): Point => [
+      r * Math.sin(angle + u),
+      10.87 + r * Math.cos(angle + u),
+      z,
+    ];
+    const radius = 1.94 - Math.abs(i) * 0.069;
+    quad(
+      ray(-0.072, 0.82, 0.83),
+      ray(0.072, 0.82, 0.83),
+      ray(0.055, radius, 0.55),
+      ray(-0.055, radius, 0.55),
+      i % 2 ? jade : gold,
+      0.58,
+    );
+    quad(
+      ray(-0.056, radius - 0.12, 0.62),
+      ray(0.056, radius - 0.12, 0.62),
+      ray(0.055, radius, 0.57),
+      ray(-0.055, radius, 0.57),
+      plaster,
+    );
+  }
+  disk(0, 11.89, 1.26, 0.36, gold);
+  disk(0, 11.89, 1.31, 0.26, red);
+  disk(0, 11.89, 1.34, 0.14, gold, 0.75);
 
   // Near foliage closes the gap between model and painted canopy.
   block(0, -21, 7, 17, 20.99, 27, 0x16312d);

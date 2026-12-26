@@ -93,18 +93,39 @@ button {
 
 .canvas-root::before {
   opacity: var(--veil, 1);
-  background: radial-gradient(ellipse 62% 96% at 0% 82%, #061521f5, #08102382 58%, transparent),
+  background: radial-gradient(ellipse 61% 100% at 0% 78%, #061521fa, #081023ab 58%, transparent),
     linear-gradient(transparent 73%, #060e18aa);
 }
 
 .canvas-root::after {
   background: linear-gradient(#060f22aa, transparent 16%),
-    rgba(5, 10, 22, calc(var(--reading, 0) * 0.65));
+    rgba(5, 10, 22, calc(var(--reading, 0) * 0.68));
 }
 
 .canvas-root canvas {
   width: 100% !important;
   height: 100% !important;
+}
+
+.temple-poster,
+.temple-poster::after {
+  position: absolute;
+  inset: 0;
+  background: #071121 url("./assets/temple-day.webp") 68% top / cover no-repeat;
+}
+
+.temple-poster::after {
+  content: "";
+  background-image: url("./assets/temple-night.webp");
+  opacity: var(--nightfall, 0);
+}
+
+@media (orientation: portrait) {
+  .temple-poster,
+  .temple-poster::after {
+    background-size: auto max(65%, 63vw);
+    background-position: calc(50% - max(18.72vh, 18.15vw)) top;
+  }
 }
 
 .site {
@@ -200,7 +221,7 @@ button {
 .hero-sub {
   font-size: clamp(0.95rem, 1.5vw, 1.1rem);
   line-height: 1.55;
-  color: var(--text-muted);
+  color: rgba(255, 246, 234, 0.82);
   max-width: 36ch;
   margin-bottom: 1.6rem;
 }
@@ -401,8 +422,8 @@ button {
     180deg,
     transparent 0%,
     rgba(10, 8, 7, 0.55) 8%,
-    rgba(14, 11, 9, 0.92) 22%,
-    #120e0c 100%
+    rgba(14, 11, 9, 0.56) 22%,
+    rgba(14, 11, 9, 0.52) 100%
   );
 }
 
@@ -870,9 +891,22 @@ a.edu-item--link:hover {
   color: var(--text-muted);
 }
 
+@media (max-width: 1120px) {
+  .progress-rail {
+    left: 0;
+    pointer-events: none;
+  }
+}
+
 @media (max-width: 720px) {
   .canvas-root::before {
     background: linear-gradient(transparent 27%, #071121bb 56%, #060f1af5);
+  }
+
+  @media (max-height: 725px) {
+    .canvas-root::before {
+      background: linear-gradient(transparent 19%, #071121b8 41%, #060f1af5);
+    }
   }
 
   .topbar-links {
@@ -881,6 +915,11 @@ a.edu-item--link:hover {
 
   .progress-rail {
     left: 0.55rem;
+    opacity: 0;
+  }
+
+  .canvas-root[data-panorama] ~ .progress-rail {
+    opacity: 1;
   }
 
   .scroll-cue {

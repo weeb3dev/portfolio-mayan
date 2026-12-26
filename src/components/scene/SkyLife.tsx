@@ -43,28 +43,59 @@ const flockVertex = `
 export function SkyLife({ low, uniforms }: { low: boolean; uniforms: Record<string, IUniform> }) {
   const [stars, birds] = useMemo(() => {
     const random = randomStream(303);
-    const sky: number[] = [], flock: number[] = [];
+    const sky: number[] = [],
+      flock: number[] = [];
     for (let i = 0; i < (low ? 460 : 1800); i++) sky.push(random() * 2 - 1, random(), random());
     for (let i = 0; i < 9; i++) {
       const seed = random();
       for (const s of [-1, 1]) {
-        flock.push(0, -0.25, seed, s * 0.5, 0.43, seed, s, 0.58, seed,
-          0, -0.25, seed, s * 0.5, 0.43, seed, s * 0.44, 0.08, seed);
+        flock.push(
+          0,
+          -0.25,
+          seed,
+          s * 0.5,
+          0.43,
+          seed,
+          s,
+          0.58,
+          seed,
+          0,
+          -0.25,
+          seed,
+          s * 0.5,
+          0.43,
+          seed,
+          s * 0.44,
+          0.08,
+          seed,
+        );
       }
     }
     return [sky, flock].map((data) =>
-      new BufferGeometry().setAttribute("position", new Float32BufferAttribute(data, 3)));
+      new BufferGeometry().setAttribute("position", new Float32BufferAttribute(data, 3)),
+    );
   }, [low]);
   return (
     <>
       <points geometry={stars} frustumCulled={false}>
-        <shaderMaterial args={[{ uniforms }]} vertexShader={starVertex} fragmentShader={starFragment}
-          transparent depthWrite={false} />
+        <shaderMaterial
+          args={[{ uniforms }]}
+          vertexShader={starVertex}
+          fragmentShader={starFragment}
+          transparent
+          depthWrite={false}
+        />
       </points>
       <mesh geometry={birds} frustumCulled={false}>
-        <shaderMaterial args={[{ uniforms }]} vertexShader={flockVertex}
+        <shaderMaterial
+          args={[{ uniforms }]}
+          vertexShader={flockVertex}
           fragmentShader="varying float opacity; void main(){gl_FragColor=vec4(.06,.14,.16,opacity);}"
-          transparent depthWrite={false} side={DoubleSide} forceSinglePass />
+          transparent
+          depthWrite={false}
+          side={DoubleSide}
+          forceSinglePass
+        />
       </mesh>
     </>
   );
