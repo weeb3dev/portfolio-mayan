@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, type IUniform } from "three";
+import { ignition } from "./atmosphere";
 import { randomStream } from "./sanctuary";
 
 const vertex = `
   uniform float time, height, night, dusk;
+  ${ignition}
   attribute float kind;
   varying float brightness, type;
   void main() {
@@ -11,14 +13,14 @@ const vertex = `
     type = kind;
     float size = .93;
     float phase = 3. * p.x + 5. * p.y;
-    brightness = (.13*dusk + .87*night) * (.64 + .09*sin(time*4. + phase));
+    brightness = lit(p.y) * (.64 + .09*sin(time*4. + phase));
     if (kind == 1.) {
       size = 2.1;
-      brightness = .28*dusk + .72*night;
+      brightness = lit(8.);
     } else if (kind > 1.) {
       float t = time + phase;
       p += vec3(sin(t*.32), cos(t*.7), sin(t*.15))*.59;
-      brightness *= pow(.5+.5*sin(t*1.76),2.);
+      brightness = (.08*dusk + .55*night) * pow(.5+.5*sin(t*1.76),2.);
       size = .28;
     }
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
@@ -33,13 +35,13 @@ const fragment = `
     vec2 p = gl_PointCoord - .5;
     float d = length(p);
     vec3 c = vec3(1.,.37,.06) * exp(-d*d*23.);
-    if (type == 1.) {
+    if (abs(type - 1.) < .5) {
       float h = .71 - gl_PointCoord.y;
       p.x += h * (.12*sin(time*6. + h*9.) + .04*cos(time*15. - h*16.));
       float plume = max(0., h) * (6. + .85*sin(time*8.));
       c += vec3(1.,.84,.31)*exp(-abs(p.x)*10. - plume*plume*.32)*4.*smoothstep(-.05,.04,h);
     }
-    if (type > 1.) c += vec3(2.,1.9,.62)*exp(-d*d*195.);
+    if (type > 1.5) c += vec3(2.,1.9,.62)*exp(-d*d*195.);
     gl_FragColor = vec4(c,brightness);
   }
 `;

@@ -3,13 +3,15 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, type IUniform } fro
 import { randomStream } from "./sanctuary";
 
 const starVertex = `
-  uniform float time, night, portrait, pixelRatio;
+  uniform float time, night, portrait, pixelRatio, aspect, sunScale;
+  uniform vec2 sun;
   varying float brightness;
   void main() {
     float seed = position.z;
     float pulse = sin(seed * 4567. + time * (1.3 + 3. * seed));
     brightness = smoothstep(.08, .84, night) * (.69 + .3 * pulse)
       * smoothstep(.12,.28,position.y - .24 * portrait);
+    brightness *= smoothstep(.15,.23,length(position.xy*vec2(aspect,1.)*.5 - sun)*sunScale);
     gl_Position = vec4(position.xy, .9999, 1.);
     gl_PointSize = pixelRatio * (1.45 + pow(seed, 18.) * (9. + 2. * pulse));
   }
@@ -28,14 +30,15 @@ const flockVertex = `
   uniform float time, night, aspect, portrait, travel;
   varying float opacity;
   void main() {
-    float seed = position.z;
-    float t = time * .29 + seed * 18.;
-    float x = fract(.36 + time * .023 + seed * .19) - .5;
-    float y = .26 + seed*.24 + sin(t)*.042 + portrait*.24 + travel*.13;
+    float seed = fract(position.z);
+    float group = floor(position.z);
+    float t = time * .37 + seed * 18.;
+    float x = fract(.3 + time * .031 + seed * .18 + group*.34) - .5;
+    float y = .27 + seed*.19 + sin(t)*.081 + portrait*.24 + travel*.11 + .12*group;
     vec2 wing = position.xy;
-    wing.y *= .57 + .54 * sin(time*4. + seed*17.);
-    wing.y += wing.x * sin(t) * .3;
-    gl_Position = vec4(vec2(x*2., y) + wing*vec2(1./aspect,1.)*(.013+.013*seed),.9998,1.);
+    wing.y += abs(wing.x)*.51*sin(time*5. + seed*17.) + wing.x * sin(t) * .26;
+    float scale = (.025+.019*seed) * (1.-.18*group) * (1.-.37*portrait);
+    gl_Position = vec4(vec2(x*2., y) + wing*vec2(1./aspect,1.)*scale,.9998,1.);
     opacity = (1. - night) * smoothstep(0.,.04,.5-abs(x));
   }
 `;
@@ -46,27 +49,36 @@ export function SkyLife({ low, uniforms }: { low: boolean; uniforms: Record<stri
     const sky: number[] = [],
       flock: number[] = [];
     for (let i = 0; i < (low ? 460 : 1800); i++) sky.push(random() * 2 - 1, random(), random());
-    for (let i = 0; i < 9; i++) {
-      const seed = random();
+    for (let i = 0; i < 21; i++) {
+      const seed = Math.floor(i / 7) + ((i % 7) + random() * 0.57) / 7;
       for (const s of [-1, 1]) {
+        const shoulder = [s * 0.51, 0.31, seed],
+          tip = [s, 0.29, seed],
+          elbow = [s * 0.5, 0.17, seed];
         flock.push(
           0,
-          -0.25,
+          0.06,
           seed,
-          s * 0.5,
-          0.43,
+          ...shoulder,
+          ...elbow,
+          ...elbow,
+          ...shoulder,
+          ...tip,
+          0,
+          0.06,
           seed,
-          s,
-          0.58,
+          ...elbow,
+          0,
+          -0.16,
           seed,
           0,
-          -0.25,
+          0.14,
           seed,
-          s * 0.5,
-          0.43,
+          s * 0.12,
+          0,
           seed,
-          s * 0.44,
-          0.08,
+          0,
+          -0.23,
           seed,
         );
       }

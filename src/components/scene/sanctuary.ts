@@ -69,35 +69,6 @@ export function sanctuary(low: boolean) {
     quad(floor[3], floor[2], floor[1], floor[0], color);
   }
 
-  function plant(x: number, y: number, z: number, size: number, count: number) {
-    for (let i = 0; i < count; i++) {
-      const angle = random() * 6.28;
-      const dx = Math.cos(angle),
-        dz = Math.sin(angle);
-      const r = size * (0.3 + random() * 0.9);
-      const h = size * (0.3 + random() * 0.59);
-      const w = r * (0.055 + random() * 0.095);
-      const segments = low ? 3 : 4;
-      for (const s of [-1, 1]) {
-        let spine: Point = [x, y, z],
-          edge = spine;
-        for (let j = 1; j <= segments; j++) {
-          const t = j / segments;
-          const half = w * Math.sin(Math.PI * t);
-          const tip: Point = [x + dx * r * t, y + h * t * (2.6 - 2.2 * t), z + dz * r * t];
-          const side: Point = [
-            tip[0] + dz * half * s,
-            tip[1] - half * 0.68,
-            tip[2] - dx * half * s,
-          ];
-          quad(spine, edge, side, tip, s === 1 ? 0x20523f : 0x549455, j === 1 ? 0.32 : 0.96);
-          spine = tip;
-          edge = side;
-        }
-      }
-    }
-  }
-
   function disk(x: number, y: number, z: number, r: number, color: number, glow = 0) {
     const count = low ? 8 : 14;
     const rim = (i: number, depth: number): Point => {
@@ -138,10 +109,6 @@ export function sanctuary(low: boolean) {
           0.07,
         );
       }
-      for (let j = 0; j < (low ? 2 : 4); j++) {
-        const x = 1.75 + random() * (w / 2 - 1.9);
-        plant(s * x, y + 0.8, d / 2 - 0.23, 0.18 + random() * 0.38, 9);
-      }
     }
   }
 
@@ -180,43 +147,236 @@ export function sanctuary(low: boolean) {
   }
 
   function mask(x: number, y: number, z: number, scale: number) {
-    function tile(u: number, v: number, depth: number, w: number, h: number, c: number, light = 0) {
+    // Carve nested convex outlines into the face. A deep cut and a fine bevel
+    // catch different light as the camera crosses the front of the shrine.
+    type Outline = [number, number][];
+    function carve(path: Outline, depth: number, color: number, s = 1) {
+      const cx = path.reduce((sum, [u]) => sum + u, 0) / path.length;
+      const cy = path.reduce((sum, [, v]) => sum + v, 0) / path.length;
+      const point = ([u, v]: number[], shrink: number, dz: number): Point => [
+        x + s * (u + (cx - u) * shrink) * scale,
+        y + (v + (cy - v) * shrink) * scale,
+        z + (depth + dz) * scale,
+      ];
+      const loop = s > 0 ? path : [...path].reverse();
+      for (const [i, a] of loop.entries()) {
+        const b = loop[(i + 1) % loop.length];
+        quad(
+          point(a, 0, -0.16),
+          point(b, 0, -0.16),
+          point(b, 0, -0.045),
+          point(a, 0, -0.045),
+          color,
+          0.35,
+        );
+        quad(point(a, 0, -0.045), point(b, 0, -0.045), point(b, 0.23, 0), point(a, 0.23, 0), color);
+        const centre = point([cx, cy], 0, 0.03);
+        quad(point(a, 0.23, 0), point(b, 0.23, 0), centre, centre, color);
+      }
+    }
+    carve(
+      [
+        [-0.42, 0],
+        [0.42, 0],
+        [0.78, 0.47],
+        [0.74, 1.02],
+        [0, 1.34],
+        [-0.74, 1.02],
+        [-0.78, 0.47],
+      ],
+      0.14,
+      shadow,
+    );
+    carve(
+      [
+        [-0.41, 0.02],
+        [0.41, 0.02],
+        [0.57, 0.26],
+        [0, 0.54],
+        [-0.57, 0.26],
+      ],
+      0.28,
+      jade,
+    );
+    carve(
+      [
+        [-0.27, 0.09],
+        [0.27, 0.09],
+        [0.44, 0.26],
+        [0, 0.42],
+        [-0.44, 0.26],
+      ],
+      0.36,
+      dark,
+    );
+    carve(
+      [
+        [-0.32, 0.21],
+        [0, 0.13],
+        [0.32, 0.21],
+        [0, 0.25],
+      ],
+      0.42,
+      gold,
+    );
+    for (const s of [-1, 1]) {
+      carve(
+        [
+          [0.58, 0.06],
+          [0.8, 0.19],
+          [0.93, 0.59],
+          [0.64, 0.63],
+          [0.49, 0.33],
+        ],
+        0.22,
+        jade,
+        s,
+      );
+      carve(
+        [
+          [0.22, 0.45],
+          [0.52, 0.24],
+          [0.72, 0.53],
+          [0.46, 0.77],
+        ],
+        0.35,
+        jade,
+        s,
+      );
+      carve(
+        [
+          [0.13, 0.65],
+          [0.38, 0.48],
+          [0.62, 0.63],
+          [0.6, 0.92],
+          [0.22, 0.94],
+        ],
+        0.32,
+        dark,
+        s,
+      );
+      carve(
+        [
+          [0.12, 0.71],
+          [0.61, 0.91],
+          [0.79, 1.17],
+          [0.53, 1.21],
+          [0.1, 0.95],
+        ],
+        0.42,
+        jade,
+        s,
+      );
+      carve(
+        [
+          [0.11, 0.79],
+          [0.64, 1.07],
+          [0.56, 1.13],
+          [0.12, 0.91],
+        ],
+        0.46,
+        gold,
+        s,
+      );
+      carve(
+        [
+          [0.05, 0.33],
+          [0.42, 0.28],
+          [0.55, 0.39],
+          [0.19, 0.51],
+        ],
+        0.45,
+        red,
+        s,
+      );
+      carve(
+        [
+          [0.34, 0.07],
+          [0.43, 0.29],
+          [0.3, 0.3],
+        ],
+        0.47,
+        plaster,
+        s,
+      );
+      carve(
+        [
+          [0.2, 0.65],
+          [0.36, 0.56],
+          [0.58, 0.7],
+          [0.55, 0.78],
+        ],
+        0.39,
+        gold,
+        s,
+      );
+      carve(
+        [
+          [0.25, 0.65],
+          [0.37, 0.61],
+          [0.52, 0.72],
+        ],
+        0.425,
+        dark,
+        s,
+      );
+      const ear = x + scale * s * 0.85;
+      disk(ear, y + scale * 0.66, z + scale * 0.25, scale * 0.235, gold);
+      disk(ear, y + scale * 0.66, z + scale * 0.28, scale * 0.175, red);
+      disk(ear, y + scale * 0.66, z + scale * 0.33, scale * 0.094, jade);
+      disk(x + scale * s * 0.13, y + scale * 0.5, z + scale * 0.57, scale * 0.1, gold);
+    }
+    carve(
+      [
+        [0, 0.67],
+        [0.31, 1.05],
+        [0, 1.32],
+        [-0.31, 1.05],
+      ],
+      0.4,
+      red,
+    );
+    carve(
+      [
+        [0, 0.37],
+        [0.19, 0.5],
+        [0.09, 0.94],
+        [-0.09, 0.94],
+        [-0.19, 0.5],
+      ],
+      0.56,
+      jade,
+    );
+  }
+  // Mirror the stepped fret on the doorposts and at the foot of the stair.
+  function fret(s: number, x: number, y: number, z: number, k: number) {
+    block(s * x, y, z, k, k * 0.92, 0.14, shadow, 0.05);
+    block(s * x, y + 0.05, z + 0.05, k * 0.86, k * 0.78, 0.14, jade, 0.035);
+    const strokes = [
+      [0, 0, 6, 1],
+      [0, 1, 1, 4],
+      [1, 4, 5, 1],
+      [5, 2, 1, 2],
+      [2, 2, 3, 1],
+    ];
+    for (const [u, v, w, h] of strokes) {
+      const unit = k * 0.118;
       block(
-        x + u * scale,
-        y + v * scale,
-        z + depth * scale,
-        w * scale,
-        h * scale,
-        0.19 * scale,
-        c,
-        0,
-        0.85,
-        light,
+        s * (x + (u + w / 2 - 3) * unit),
+        y + (0.16 + v * 0.118) * k,
+        z + 0.135,
+        w * unit,
+        h * unit,
+        0.1,
+        gold,
+        0.012,
       );
     }
-    tile(0, 0, 0, 1.48, 1.19, shadow);
-    tile(0, 0.07, 0.09, 1.29, 1.08, jade);
-    tile(0, 0.12, 0.22, 0.98, 0.28, red);
-    tile(0, 0.17, 0.26, 0.89, 0.19, dark);
-    for (let i = -2; i <= 2; i++) tile(i * 0.135, 0.24, 0.3, 0.115, 0.11, plaster);
-    for (const s of [-1, 1]) {
-      tile(0.39 * s, 0.12, 0.35, 0.085, 0.21, plaster);
-      tile(0.38 * s, 0.49, 0.18, 0.44, 0.4, dark);
-      disk(x + scale * s * 0.38, y + scale * 0.69, z + scale * 0.35, scale * 0.18, plaster);
-      disk(x + scale * s * 0.38, y + scale * 0.69, z + scale * 0.38, scale * 0.105, dark, 0.86);
-      tile(0.4 * s, 0.9, 0.23, 0.63, 0.1, gold);
-      tile(0.76 * s, 0.14, 0.1, 0.16, 0.68, jade);
-      disk(x + scale * s * 0.8, y + scale * 0.61, z + scale * 0.24, scale * 0.244, gold);
-      disk(x + scale * s * 0.8, y + scale * 0.61, z + scale * 0.28, scale * 0.135, red);
-    }
-    tile(0, 0.44, 0.34, 0.18, 0.46, gold);
-    tile(0, 0.42, 0.42, 0.34, 0.13, gold);
-    tile(0, 1, 0.18, 0.34, 0.26, red);
   }
   for (const s of [-1, 1]) {
-    mask(s * 1.63, 7.82, 2.06, 0.58);
+    fret(s, 1.63, 7.79, 2.14, 0.84);
     block(s * 1.45, 0, 7.8, 1.37, 1.02, 1.23, stone);
-    mask(s * 1.45, 0.02, 8.39, 0.83);
+    fret(s, 1.45, 0.02, 8.42, 1.1);
   }
   block(0, 9.1, 0, 5.04, 0.17, 4.59, shadow);
   block(0, 9.27, 0, 5.3, 0.18, 4.78, plaster);
@@ -227,48 +387,17 @@ export function sanctuary(low: boolean) {
   block(0, 9.93, 0, 5.12, 0.18, 4.64, plaster, -0.05);
   block(0, 10.11, 0, 4.89, 0.16, 4.39, red);
   for (let i = -4; i <= 4; i++) {
-    const h = 1.42 - Math.abs(i) * 0.19;
+    const h = 1.42 - Math.abs(i) * 0.24;
     block(i * 0.46, 10.27, 0.53, 0.28, h, 0.88, stone, 0.03);
     block(i * 0.46, 10.24 + h, 0.53, 0.51, 0.14, 1, red);
   }
-  mask(0, 10.26, 1, 1.24);
-  block(0, 11.76, 0.54, 1.45, 0.19, 1.03, plaster);
-  for (let i = -7; i <= 7; i++) {
-    const angle = i * 0.179;
-    const ray = (u: number, r: number, z: number): Point => [
-      r * Math.sin(angle + u),
-      10.87 + r * Math.cos(angle + u),
-      z,
-    ];
-    const radius = 1.94 - Math.abs(i) * 0.069;
-    quad(
-      ray(-0.072, 0.82, 0.83),
-      ray(0.072, 0.82, 0.83),
-      ray(0.055, radius, 0.55),
-      ray(-0.055, radius, 0.55),
-      i % 2 ? jade : gold,
-      0.58,
-    );
-    quad(
-      ray(-0.056, radius - 0.12, 0.62),
-      ray(0.056, radius - 0.12, 0.62),
-      ray(0.055, radius, 0.57),
-      ray(-0.055, radius, 0.57),
-      plaster,
-    );
-  }
-  disk(0, 11.89, 1.26, 0.36, gold);
-  disk(0, 11.89, 1.31, 0.26, red);
-  disk(0, 11.89, 1.34, 0.14, gold, 0.75);
+  mask(0, 10.26, 1, 1.36);
+  disk(0, 11.89, 1.62, 0.26, gold);
+  disk(0, 11.89, 1.68, 0.16, red);
+  disk(0, 11.89, 1.72, 0.1, gold, 0.75);
 
-  // Near foliage closes the gap between model and painted canopy.
+  // Dark ground below the canopy.
   block(0, -21, 7, 17, 20.99, 27, 0x16312d);
-  for (let i = 0; i < (low ? 145 : 272); i++) {
-    const x = (random() - 0.5) * 26;
-    const z = random() * 16;
-    if (Math.abs(x) < 2 && z < 9) continue;
-    plant(x, -0.08, z, 0.68 + random() * (Math.abs(x) > 6 ? 3.05 : 1.65), 10);
-  }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("tint", new Float32BufferAttribute(tints, 4));

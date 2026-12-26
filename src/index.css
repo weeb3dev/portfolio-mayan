@@ -154,6 +154,7 @@ button {
   justify-content: space-between;
   padding: 1.1rem 1.5rem;
   text-shadow: 0 1px 5px #070b16;
+  background: linear-gradient(#070b16e0, #070b16aa 50%, transparent);
 }
 
 .brand-mark {
@@ -174,7 +175,7 @@ button {
 }
 
 .topbar-links a {
-  opacity: 0.75;
+  opacity: 0.9;
   transition: opacity 0.25s var(--ease-out);
 }
 
@@ -280,7 +281,8 @@ button {
   font-size: 0.68rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-on-sky);
+  text-shadow: 0 1px 3px #070b16, 0 0 6px #070b16;
 }
 
 .scroll-cue-bar {
@@ -322,7 +324,8 @@ button {
   font-size: 0.62rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-on-sky);
+  text-shadow: 0 1px 3px #070b16, 0 0 6px #070b16;
 }
 
 .maya-numeral {
@@ -400,7 +403,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--ember);
+  color: var(--dawn);
 }
 
 .stepped-divider {
@@ -898,7 +901,22 @@ a.edu-item--link:hover {
   }
 }
 
+@media (orientation: portrait), (max-width: 720px) {
+  .canvas-root::after {
+    background-image: linear-gradient(#060f2255, transparent 7%);
+    background-color: rgba(5, 10, 22, calc(max(var(--crossing, 0) * 0.76, var(--reading, 0) * 0.68)));
+  }
+}
+
 @media (max-width: 720px) {
+  .topbar {
+    background: radial-gradient(ellipse 25% 100% at top left, #070b16be, transparent);
+  }
+
+  .canvas-root[data-crossing] ~ .topbar:not(:focus-within) {
+    visibility: hidden;
+  }
+
   .canvas-root::before {
     background: linear-gradient(transparent 27%, #071121bb 56%, #060f1af5);
   }
