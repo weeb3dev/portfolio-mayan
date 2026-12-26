@@ -78,7 +78,7 @@ export function SceneDirector({ quality, reduced }: { quality: Quality; reduced:
 
     const look = lookAt(s);
     // Burns lower once text starts to pass over it.
-    const hush = 1 - (size.width < size.height ? 0.84 : 0.7) * smoothstep(s, 1.72, 2.2);
+    const hush = 1 - (size.width < size.height ? 0.84 : 0.7) * smoothstep(s, 1.72, 2.2) * (1 - 0.6 * stage.finale);
     U.uTime.value = stage.time;
     U.uNight.value = stage.night;
     U.uDusk.value = smoothstep(s, 0.7, 1.05) * (1 - smoothstep(s, 1.15, 1.45));

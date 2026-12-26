@@ -142,8 +142,10 @@ const EMISSIVE = /* glsl */ `
   float seam = vData.w;
   if (vData.z > 2.5) {
     float flick = 0.82 + 0.18 * texture2D(uNoise, vec2(vP.x * 0.2 + vP.z * 0.2, uTime * 0.12 + vP.y * 0.1)).r;
-    vec3 heat = mix(emberCol, gold, 0.45) * seam * seam * flick * max(uFire, uOpen);
-    if (vData.x < 8.5) {
+    bool tier = vData.x < 8.5;
+    // Temple rooms are lit by the braziers; the tiers only by their own opening.
+    vec3 heat = mix(emberCol, gold, 0.45) * seam * seam * flick * (tier ? uOpen : max(uFire, uOpen));
+    if (tier) {
       // Stepped-fret screen in front of the light, the same motif as the page dividers.
       float along = abs(vN0.x) > abs(vN0.z) ? vP.z : vP.x;
       float v = fract(vP.y / ${TERRACE_H.toFixed(4)}) * ${(TERRACE_H / LIFT).toFixed(4)};
