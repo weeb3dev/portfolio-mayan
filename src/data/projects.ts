@@ -15,7 +15,7 @@ export const projects: Project[] = [
     title: "ambassador.sh",
     category: "Community Directory",
     blurb:
-      "One directory for ambassador, fellows, and community programs from AI and LLM organizations. Lists 20 programs from 19 companies, from Anthropic and OpenAI to Cloudflare and Supabase, each with its own page of key facts, perks, and expectations. A Jobs page pulls live openings at those companies through a Cloudflare Worker running TinyFish Search, Fetch, and Agent. No login. Programs are submitted by email and curated into the listings.",
+      "One directory for ambassador, fellows, and community programs from AI and LLM organizations. Lists 31 programs from 31 companies, from Anthropic and OpenAI to Cloudflare and Supabase, each with its own page of key facts, perks, and expectations. A Jobs page pulls live openings at those companies through a Cloudflare Worker running TinyFish Search, Fetch, and Agent. No login. Programs are submitted by email and curated into the listings.",
     stack: ["JavaScript", "HTML", "CSS", "Cloudflare Workers", "TinyFish"],
     context: "Live · Actively building",
     href: "https://ambassador.sh",
