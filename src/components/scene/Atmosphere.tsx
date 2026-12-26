@@ -121,9 +121,9 @@ export function Smoke({ puffs }: { puffs: number }) {
           float r = length(p) * 2.0;
           float n = texture2D(uNoise, vUv * 0.35 + vSeed * 3.0 + vec2(0.0, -uTime * 0.015)).r;
           float n2 = texture2D(uNoise, vUv * 0.9 + vSeed * 5.0).g;
-          float a = smoothstep(1.0, 0.15, r + (n - 0.5) * 0.9) * smoothstep(0.3, 0.8, n * 0.6 + n2 * 0.5);
-          a *= smoothstep(0.0, 0.07, vLife) * pow(1.0 - vLife, 1.4) * 0.5;
-          vec3 col = vec3(0.7) * (uSkyLight * 0.9 + uKeyColor * 0.28) + vec3(1.0, 0.4, 0.12) * uFire * 0.55 * exp(-vLife * 9.0);
+          float a = (1.0 - smoothstep(0.1, 0.95, r + (n - 0.5) * 0.7)) * smoothstep(0.22, 0.7, n * 0.6 + n2 * 0.5);
+          a *= smoothstep(0.0, 0.07, vLife) * pow(1.0 - vLife, 1.3) * 0.85;
+          vec3 col = vec3(0.75) * (uSkyLight * 1.3 + uKeyColor * 0.34) + vec3(1.0, 0.4, 0.12) * uFire * 0.55 * exp(-vLife * 9.0);
           gl_FragColor = vec4(col, a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -172,7 +172,7 @@ export function Flames() {
           float n2 = texture2D(uNoise, vec2(p.x * 0.34 + vSeed, vUv.y * 0.42 - uTime * 0.7)).g - 0.5;
           float x = p.x + (n * 1.0 + n2 * 0.6) * vUv.y;
           float w = 0.62 * pow(1.0 - vUv.y, 0.8) * smoothstep(-0.02, 0.14, vUv.y);
-          float body = smoothstep(w, w * 0.25, abs(x)) * step(0.001, w);
+          float body = (1.0 - smoothstep(w * 0.25, w + 0.0001, abs(x))) * step(0.001, w);
           float heat = body * (1.0 - vUv.y * 0.6);
           vec3 flame = mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.26), heat) * body * 1.5;
           float r = length(vUv - 0.5) * 2.0;

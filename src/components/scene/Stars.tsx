@@ -28,7 +28,7 @@ const NAMED: [number, number, number, number][] = [
 /** The three hearthstones of creation in Maya tradition: Alnitak, Saiph and Rigel. */
 const HEARTH = [5, 6, 1];
 
-const SKY_AZ = 0.42;
+const SKY_AZ = 0.78;
 const SKY_ALT = 0.62;
 
 function placeNamed(ra: number, dec: number) {
@@ -65,7 +65,7 @@ void main() {
   // Brightest first as the sky darkens.
   float appear = smoothstep(0.75 - aStar.x * 0.5, 1.0 - aStar.x * 0.35, uNight);
   float moonWash = 1.0 - 0.7 * smoothstep(0.93, 1.0, dot(dir, uMoonDir));
-  vA = bright * appear * moonWash * smoothstep(0.0, 0.16, dir.y) * mix(0.55, 1.0, min(aStar.x * 1.4, 1.0));
+  vA = bright * appear * moonWash * smoothstep(0.0, 0.16, dir.y) * mix(0.72, 1.0, min(aStar.x * 1.4, 1.0));
 
   vec3 cool = vec3(0.68, 0.8, 1.0), warm = vec3(1.0, 0.74, 0.48);
   vCol = mix(cool, warm, aStar.w);
@@ -112,7 +112,7 @@ function buildStars(count: number) {
     }
     v.toArray(pos, i * 3);
     // Steep magnitude curve: many faint, very few bright.
-    star.set([Math.pow(Math.random(), 5) * 0.8, Math.random(), 1.2 + Math.random() * 2.6, Math.pow(Math.random(), 1.6)], i * 4);
+    star.set([Math.pow(Math.random(), 4) * 0.8, Math.random(), 1.2 + Math.random() * 2.6, Math.pow(Math.random(), 1.6)], i * 4);
   }
   NAMED.forEach(([ra, dec, size, warm], k) => {
     const i = count + k;

@@ -41,7 +41,7 @@ void main() {
   float lat = dot(d, uBand);
   vec3 across = cross(uBand, uBandAxis);
   float lon = atan(dot(d, across), dot(d, uBandAxis));
-  vec2 muv = vec2(lon * 0.32, lat * 0.55);
+  vec2 muv = vec2(lon * 0.62, lat * 1.05);
   float n1 = texture2D(uNoise, muv + 0.3).r;
   float n2 = texture2D(uNoise, muv * 3.1 + 0.7).g;
   float n3 = texture2D(uNoise, muv * 8.0).r;
@@ -52,7 +52,7 @@ void main() {
   float glow = wide * 0.13 * (0.3 + n2 + knots) + core * (0.1 + 0.95 * knots * knots + 0.25 * n1);
   vec3 milk = mix(vec3(0.16, 0.25, 0.5), vec3(0.82, 0.66, 0.6), core * (0.3 + 0.5 * n1));
   float night2 = uNight * uNight;
-  col += milk * glow * (1.0 - dust * 0.9) * night2 * 0.36 * smoothstep(-0.02, 0.3, d.y);
+  col += milk * glow * (1.0 - dust * 0.9) * night2 * 0.26 * smoothstep(-0.02, 0.3, d.y);
 
   // Full moon, opposite the setting sun.
   float md = dot(d, uMoonDir);

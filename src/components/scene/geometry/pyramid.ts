@@ -69,7 +69,8 @@ function terrace(b: MeshBuilder, i: number) {
   band(b, head + 0.05, at(0.82), head + 0.05, y1, { ao: [0.9, 1] });
   band(b, head + 0.05, y1, nextFoot, y1, { ao: [1, 0.4], seam: [0.03, 0.62], kind: KIND.floor });
   // Hidden until the terraces lift: a lit frieze, with the lid and underside around it.
-  const core = nextFoot - 0.22;
+  // Tucked inside the terrace above, or inside the smaller temple base for the last one.
+  const core = i === TERRACES - 1 ? 2.05 : nextFoot - 0.22;
   band(b, nextFoot, y1, core, y1, { ao: 0.5, seam: [0.62, 0.9], kind: KIND.floor });
   band(b, core, y1, core, y1 + LIFT + 0.06, { ao: 1, seam: 1, kind: KIND.ember });
   if (i > 0) band(b, foot * 0.75, y0, foot + 0.035, y0, { ao: 0.4, seam: [0.75, 0.05] });

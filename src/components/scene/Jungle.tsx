@@ -46,6 +46,14 @@ function plant(near: number, far: number) {
     const s = 1.1 + rand() * 1.5;
     front.push(make(r, a, s * (0.75 + rand() * 0.8), s));
   }
+  // Low scrub breaking up the plaza edge; short enough to stay out of the view.
+  for (let i = 0; i < near * 0.4; i++) {
+    const a = VIEW_AZ + (rand() - 0.5) * 2.6;
+    const r = 11.5 + rand() * 5.5;
+    if (Math.abs(Math.sin(a) * r) < 2.4) continue;
+    const s = 0.22 + rand() * rand() * 0.55;
+    front.push(make(r, a, s * 0.45, s));
+  }
   const back: Tree[] = [];
   while (back.length < far) {
     const a = rand() * Math.PI * 2;

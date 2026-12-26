@@ -8,7 +8,7 @@ import { lookAt, shotAt, sunAt } from "./timeline";
 import type { Quality } from "./quality";
 
 const { smoothstep, damp, clamp } = THREE.MathUtils;
-const MOON_DIR = new THREE.Vector3(-0.86, 0.5, -0.62).normalize();
+const MOON_DIR = new THREE.Vector3(-0.24, 0.52, -0.97).normalize();
 /** Seconds the terraces take to unlock, however fast the visitor scrolls. */
 const OPEN_SECONDS = 4.2;
 
@@ -78,7 +78,7 @@ export function SceneDirector({ quality, reduced }: { quality: Quality; reduced:
 
     const look = lookAt(s);
     // Burns lower once text starts to pass over it.
-    const hush = 1 - 0.6 * smoothstep(s, 1.72, 2.2);
+    const hush = 1 - (size.width < size.height ? 0.84 : 0.7) * smoothstep(s, 1.72, 2.2);
     U.uTime.value = stage.time;
     U.uNight.value = stage.night;
     U.uDusk.value = smoothstep(s, 0.7, 1.05) * (1 - smoothstep(s, 1.15, 1.45));
