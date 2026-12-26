@@ -10,7 +10,6 @@ import {
   OrthographicCamera,
   RedFormat,
   Scene,
-  UnsignedIntType,
   UnsignedShortType,
   Vector3,
   type WebGLRenderer,
@@ -33,7 +32,7 @@ export class SunShadow {
 
   constructor(geometry: BufferGeometry, size: number) {
     this.size = size;
-    this.map = new DepthTexture(size, size, size > 1024 ? UnsignedIntType : UnsignedShortType);
+    this.map = new DepthTexture(size, size, UnsignedShortType);
     this.map.compareFunction = LessEqualCompare;
     this.map.minFilter = this.map.magFilter = LinearFilter;
     this.target = new WebGLRenderTarget(size, size, {

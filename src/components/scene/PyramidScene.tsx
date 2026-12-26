@@ -28,7 +28,7 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
   const setDpr = useThree((state) => state.setDpr);
   const [canopy, patina] = useLoader(TextureLoader, [canopyUrl, patinaUrl]);
   const temple = useMemo(() => sanctuary(low), [low]);
-  const shadow = useMemo(() => new SunShadow(temple.shade, low ? 1024 : 2048), [temple, low]);
+  const shadow = useMemo(() => new SunShadow(temple.shade, low ? 1024 : 1536), [temple, low]);
   useEffect(
     () => () => {
       shadow.dispose();
