@@ -80,6 +80,26 @@ button {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: linear-gradient(#17465b, #c09f70 44%, #102728 75%);
+}
+
+.canvas-root::before,
+.canvas-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.canvas-root::before {
+  opacity: var(--veil, 1);
+  background: radial-gradient(ellipse 62% 96% at 0% 82%, #061521f5, #08102382 58%, transparent),
+    linear-gradient(transparent 73%, #060e18aa);
+}
+
+.canvas-root::after {
+  background: linear-gradient(#060f22aa, transparent 16%),
+    rgba(5, 10, 22, calc(var(--reading, 0) * 0.65));
 }
 
 .canvas-root canvas {
@@ -112,7 +132,7 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 1.5rem;
-  mix-blend-mode: difference;
+  text-shadow: 0 1px 5px #070b16;
 }
 
 .brand-mark {
@@ -851,6 +871,10 @@ a.edu-item--link:hover {
 }
 
 @media (max-width: 720px) {
+  .canvas-root::before {
+    background: linear-gradient(transparent 27%, #071121bb 56%, #060f1af5);
+  }
+
   .topbar-links {
     display: none;
   }
