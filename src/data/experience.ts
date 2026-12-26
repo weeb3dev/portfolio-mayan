@@ -7,6 +7,16 @@ export type ExperienceItem = {
 
 export const experience: ExperienceItem[] = [
   {
+    dates: "Nov 2026 – Present",
+    title: "Member Operations & Investor Relations",
+    org: "Embarc Collective · Tampa",
+    bullets: [
+      "Handle day-to-day member operations: monthly onboarding, agreements and licensing, subscriptions and invoicing, office moves, and the member helpdesk.",
+      "Support investor relations operations: batched outreach and follow-ups, reply logging, investor CRM upkeep, and matching investors with member companies.",
+      "Administer core business systems and their automations, keep member data consistent, and test a new in-house member operations app as its first user.",
+    ],
+  },
+  {
     dates: "Oct 2026 – Present",
     title: "AI Training Expert",
     org: "micro1 · Contract",
