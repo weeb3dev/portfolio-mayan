@@ -20,7 +20,7 @@ export const skyVertex = `
 export const skyFragment =
   shared +
   `
-  uniform sampler2D canopy, inscription;
+  uniform sampler2D canopy;
   uniform float eclipse, sunScale;
   uniform vec2 sun;
   varying vec2 vUv;
@@ -30,8 +30,7 @@ export const skyFragment =
     return 1. - smoothstep(width - aa*.5, width + aa*.5, abs(d));
   }
 
-  // The 20 day marks and 13 diamonds turn in opposite directions. The reader
-  // stays at the zenith so the date is always today's, even when scrubbing.
+  // The 20 marks and 13 diamonds turn in opposite directions.
   vec3 calendar(vec3 sky, vec2 p, float r) {
     float angle = atan(p.x,p.y);
     float turn = angle / 6.2831853;
@@ -43,16 +42,10 @@ export const skyFragment =
     float ticks = line(a,.024)*line(r-.18,.015) + line(small,.081)*line(r-.19,.005);
     float diamond = abs(r-.218) + b*.094;
     float gems = line(diamond-.008,.001) + line(diamond,.003) + line(b,.012)*line(r-.233,.006);
-    float span = mix(.77,1.,portrait);
-    float reader = 1.-smoothstep(span,span+.09,abs(angle));
     float band = line(r-.179,.021);
     vec3 metal = mix(vec3(1.,.94,.69), vec3(.52,.87,1.),night);
-    sky = mix(sky,vec3(.031,.128,.16),band * (.11+.8*reader));
-    float marks = rings + ticks*(1.-reader) + gems;
-    sky = mix(sky,metal,min(marks,1.)*.84);
-    vec2 uv = vec2(.5+.5*angle/span,.5-(r-.179)/.041);
-    float ink = texture2D(inscription,uv).r * band * reader;
-    return mix(sky,vec3(1.,.94,.75),min(1.,ink*1.3));
+    sky = mix(sky,vec3(.031,.128,.16),band * .11);
+    return mix(sky,metal,min(rings + ticks + gems,1.)*.84);
   }
 
   void main() {

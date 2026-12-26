@@ -17,7 +17,6 @@ import { SkyLife } from "./SkyLife";
 import { Firelight } from "./Firelight";
 import { Fronds } from "./Fronds";
 import { Plumage } from "./Plumage";
-import { inscription } from "./maya/inscription";
 
 const { smoothstep, lerp } = MathUtils;
 const COVERED = 2.8;
@@ -26,13 +25,11 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
   const [canopy, patina, fronds] = useLoader(TextureLoader, [canopyUrl, patinaUrl, frondsUrl]);
   const temple = useMemo(() => sanctuary(low), [low]);
-  const date = useMemo(inscription, []);
   const uniforms = useMemo(() => {
     patina.wrapS = patina.wrapT = RepeatWrapping;
     return {
       canopy: { value: canopy },
       fronds: { value: fronds },
-      inscription: { value: date.texture },
       patina: { value: patina },
       focus: { value: new Vector2() },
       sun: { value: new Vector2() },
@@ -48,29 +45,7 @@ function Landscape({ low, reduced }: { low: boolean; reduced: boolean }) {
       eclipse: { value: 0 },
       motion: { value: 0 },
     };
-  }, [canopy, patina, fronds, date]);
-
-  useEffect(() => {
-    let midnight: number;
-    const refresh = () => {
-      window.clearTimeout(midnight);
-      if (document.hidden) return;
-      date.refresh();
-      if (window.scrollY <= window.innerHeight * COVERED) invalidate();
-      const next = new Date();
-      next.setHours(24, 0, 0, 0);
-      midnight = window.setTimeout(refresh, next.getTime() - Date.now() + 100);
-    };
-    refresh();
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(midnight);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-      date.texture.dispose();
-    };
-  }, [date, invalidate]);
+  }, [canopy, patina, fronds]);
 
   useEffect(() => {
     // Capture the last night frame once behind the copy, then sleep until uncovered.
